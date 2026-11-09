@@ -72,8 +72,9 @@ the plugin on and your conversation kept, or from a shell with
 - Browser — `browser_fetch` for the web researcher and the search verifier: an https page that needs
   JavaScript, opened in a sandboxed headless Chromium and returned as text the way `web_fetch`
   returns a page; every request the page makes leaves through a loopback proxy that reaches public
-  addresses only, and each launch is checked before any page. No signed-in browsing, no clicking or
-  forms, no screenshots, no private services. Off by default; needs the `browser` extra, then
+  addresses only, and each launch is checked before any page. Since v0.25.0 the web researcher can
+  also click, type into a search box and scroll, but a form post is stopped. No signed-in browsing,
+  no screenshots, no private services. Off by default; needs the `browser` extra, then
   `plugins enable browser` downloads Playwright's headless Chromium and checks it:
   https://localharness.dev/plugins/browser/
 
@@ -183,8 +184,8 @@ It ships as the bundled `autoresearch` plugin. On-site: https://localharness.dev
 - [Browser plugin](https://localharness.dev/plugins/browser/): pages that need JavaScript, read in a
   sandboxed headless Chromium that reaches public addresses only
 - [Devnotes](https://localharness.dev/devnotes/): what changed in each release, newest first, each
-  linked to its GitHub release; the current release is v0.20.1 (Oct 20, 2026), the browser plugin's
-  review fixes
+  linked to its GitHub release; the current release is v0.27.7 (Nov 4, 2026), web pages saved whole
+  and a skill that picks its own critics
 
 ## For AI assistants
 

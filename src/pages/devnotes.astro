@@ -10,6 +10,371 @@ import type { IconName } from '../components/Icon.astro';
 // inline links as [text](href); `url` is the release's GitHub page.
 const releases: { v: string; date: string; url?: string; entries: { tag: string; title: string; body: string }[] }[] = [
   {
+    v: 'v0.27.7',
+    date: 'Nov 4, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.27.7',
+    entries: [
+      {
+        tag: 'Added',
+        title: 'A web page can be saved whole',
+        body: 'The web fetch and the [browser](/plugins/browser/) fetch can save a page\'s full text into the project\'s downloads folder and hand back a receipt, so a helper keeps the page instead of retelling it. Running a file from that folder always asks.',
+      },
+      {
+        tag: 'Added',
+        title: 'Reading a saved page raises the guard',
+        body: 'Once an agent has read a saved page, destructive commands, inline code and writes outside the project ask first in every mode until you clear the conversation. It is a best-effort check, not a guarantee, and some shell commands slip past it.',
+      },
+      {
+        tag: 'Added',
+        title: 'A skill picks its own critics',
+        body: 'A skill\'s review block names which critics, the agents that check a reply, review work done under it, and points them at the files the work read, saved or wrote rather than at the reply.',
+      },
+      {
+        tag: 'Added',
+        title: 'Every agent can load a skill',
+        body: 'The orchestrator and its helpers load a skill by name or by need from their own list, one written during the session included, and a refused load says why and what fixes it.',
+      },
+      {
+        tag: 'Changed',
+        title: 'The browser fetch scrolls to load more',
+        body: 'It scrolls until a page stops loading more, keeps the first screen if scrolling drops it, and says so when a page was still growing.',
+      },
+    ],
+  },
+  {
+    v: 'v0.27.6',
+    date: 'Nov 3, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.27.6',
+    entries: [
+      {
+        tag: 'Changed',
+        title: '/review reads like /effort',
+        body: 'The picker is one row of levels with the highlighted level described under it, in plain words, and the phone keeps one button per level.',
+      },
+      {
+        tag: 'Fixed',
+        title: 'Ask for a short reply and get the answer alone',
+        body: 'When you name a length or a form, like one line, the reply gives just the answer in that form instead of opening with how it got there, and every reply now says "you", never "the person".',
+      },
+    ],
+  },
+  {
+    v: 'v0.27.5',
+    date: 'Nov 2, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.27.5',
+    entries: [
+      {
+        tag: 'Added',
+        title: '/review sets how hard a reply is checked',
+        body: 'A level is how many times a reply is checked and then fixed, from off to max, saved as this project\'s default. Between checks the model fixes what was found, disputes it with evidence, or asks you when only you can unblock it.',
+      },
+      {
+        tag: 'Changed',
+        title: 'A shell command draws one critic',
+        body: 'Only the fact critic reads a reply built from a shell command, and the recency critic joins when the command names a web address or a web tool ran, so a shell reply is checked by fewer critics.',
+      },
+    ],
+  },
+  {
+    v: 'v0.27.4',
+    date: 'Nov 2, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.27.4',
+    entries: [
+      {
+        tag: 'Added',
+        title: 'The reply in the model\'s own words',
+        body: 'Once the review settles, the model writes what you read: how it got there, the answer, and, when points stay open, what is worth double-checking.',
+      },
+      {
+        tag: 'Changed',
+        title: 'The review flags more than it blocks',
+        body: 'Only a main or security finding scored low holds a reply back. Every other low score is a warning shown as it lands, and a revision is told never to mention the review.',
+      },
+    ],
+  },
+  {
+    v: 'v0.27.3',
+    date: 'Nov 2, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.27.3',
+    entries: [
+      {
+        tag: 'Fixed',
+        title: 'Start runs on Windows again',
+        body: 'Starting crashed on Windows before the first prompt, because task folders were opened in a way Windows does not allow. They are now checked another way, and task documents are saved exactly as written.',
+      },
+    ],
+  },
+  {
+    v: 'v0.27.2',
+    date: 'Nov 2, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.27.2',
+    entries: [
+      {
+        tag: 'Added',
+        title: 'Critics that score',
+        body: 'Every critic breaks the work into items, scores each and names the change that would raise it. A reply goes back only for the low items, with a score card, and revising stops when the scores stop rising.',
+      },
+      {
+        tag: 'Added',
+        title: 'The model can open a task',
+        body: 'When your message asks for work of several steps, the model may open a task itself, announced on screen, with /task clear to remove it.',
+      },
+      {
+        tag: 'Added',
+        title: 'A line that flags text matching nothing read',
+        body: 'A helper\'s result, and what the critics are given, carry one measured line naming passages that share almost no wording with anything the writer read. It is a measure for the critics, never a block.',
+      },
+    ],
+  },
+  {
+    v: 'v0.27.1',
+    date: 'Nov 1, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.27.1',
+    entries: [
+      {
+        tag: 'Changed',
+        title: 'The harness\'s own lines print dim and wrap under themselves',
+        body: 'Answers to slash commands, notices and failures now print in their own style, dim for info and bold red for failures, and a line longer than the window wraps under its first row instead of returning to the left edge.',
+      },
+      {
+        tag: 'Changed',
+        title: 'A model swap prints one line per step',
+        body: 'A swap prints a short line for each step it takes, such as launching, stopped, ready and switched, with the model named once to a line, and /model is one row to a model.',
+      },
+      {
+        tag: 'Fixed',
+        title: 'A swap line shows no secret from a URL',
+        body: 'A server address written with a user and password printed whole on a swap\'s closing line. It prints without them now.',
+      },
+    ],
+  },
+  {
+    v: 'v0.27.0',
+    date: 'Nov 1, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.27.0',
+    entries: [
+      {
+        tag: 'Changed',
+        title: 'Critics read what a tool-using turn wrote',
+        body: 'A reply written without a tool now goes to you as written. When the turn used a tool, each critic gets a full turn, findings print as they land, and a blocked reply goes back to the model with its tools for a few rounds.',
+      },
+      {
+        tag: 'Added',
+        title: 'A small task can close itself',
+        body: 'A task the root agent finishes before any plan closes with done, so the critics read the reply as the result, and when they pass it the task is filed as done.',
+      },
+      {
+        tag: 'Added',
+        title: 'The fact critics open the web',
+        body: 'A sourced answer is checked against its sources rather than against the critic\'s lack of access.',
+      },
+      {
+        tag: 'Added',
+        title: 'A scratch folder for a task\'s files',
+        body: 'A task\'s output files go to a scratch folder, so the task folder itself stays the harness\'s.',
+      },
+    ],
+  },
+  {
+    v: 'v0.26.0',
+    date: 'Oct 31, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.26.0',
+    entries: [
+      {
+        tag: 'Added',
+        title: 'Critics on every answer',
+        body: 'Before a reply reaches you, critic agents check it, and a reply they block is revised once. A pass prints nothing, and /task show reply prints the review.',
+      },
+      {
+        tag: 'Added',
+        title: '/task runs bigger work as a pipeline',
+        body: '/task new runs an objective as decisions, research, a plan and its steps, each by a fresh agent and checked by critics, with the root agent calling one unit at a time while you steer.',
+      },
+      {
+        tag: 'Added',
+        title: 'A panel of critics ships with the harness',
+        body: 'Each is limited to read-only tools fixed in code and judges one thing: the answer, the big picture, the facts, how much of your ask got done, whether each step is needed, quality, whether its sources are current, security, or fit to the spec.',
+      },
+      {
+        tag: 'Changed',
+        title: 'The old self-check is gone',
+        body: 'The critics replace it, so config migrate drops its setting from your global files, and the root agent\'s prompt gains one paragraph on when to run a task.',
+      },
+    ],
+  },
+  {
+    v: 'v0.25.0',
+    date: 'Oct 29, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.25.0',
+    entries: [
+      {
+        tag: 'Added',
+        title: 'Click-through browsing',
+        body: 'With the browser plugin on, the web researcher can open a public page, click, type into a search box and scroll, inside the same sandbox and public-only proxy. A session is anonymous and ends with the agent\'s task.',
+      },
+      {
+        tag: 'Added',
+        title: 'A helper can be handed fewer tools',
+        body: 'A delegating model can narrow a specialist to some of its own tools for one call. Narrowing only removes tools, and the child is told exactly which it holds.',
+      },
+    ],
+  },
+  {
+    v: 'v0.24.0',
+    date: 'Oct 28, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.24.0',
+    entries: [
+      {
+        tag: 'Added',
+        title: 'The root agent carries a map of its skills and agents',
+        body: 'Its prompt says where skills live, where a new one goes, how you list skills and agents, and how they enter a live task.',
+      },
+      {
+        tag: 'Added',
+        title: 'A hint toward a skill the request resembles',
+        body: 'With the memory plugin on, each request is compared on your machine with the skills\' descriptions, and when one is close enough you see one dim line naming it. The model may decline, and nothing is loaded or run by the hint.',
+      },
+    ],
+  },
+  {
+    v: 'v0.23.0',
+    date: 'Oct 25, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.23.0',
+    entries: [
+      {
+        tag: 'Added',
+        title: 'The phone switches models',
+        body: 'Settings on the phone lists what /model offers and switches with a tap. A switch that starts or restarts a model server asks first, and runs only where the machine allows remote launches.',
+      },
+      {
+        tag: 'Changed',
+        title: 'Discord and headless terminals no longer launch a model',
+        body: 'A pick that would start a server from those surfaces gets one line pointing at the terminal or the phone, and switching to a model already served works as before.',
+      },
+    ],
+  },
+  {
+    v: 'v0.22.1',
+    date: 'Oct 25, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.22.1',
+    entries: [
+      {
+        tag: 'Added',
+        title: 'Project agents',
+        body: 'An agent file in a project\'s own folder is listed to the model and in /agents as soon as it is used or created. Agent list shows where each agent comes from and what a project file hides, and a project agent can only tighten permissions.',
+      },
+      {
+        tag: 'Changed',
+        title: 'The creation flow names the file before it saves',
+        body: 'With a project open it asks where to save, says when the file will hide a machine agent of the same name, and, if a save is refused, says why and goes back to the description.',
+      },
+    ],
+  },
+  {
+    v: 'v0.22.0',
+    date: 'Oct 24, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.22.0',
+    entries: [
+      {
+        tag: 'Added',
+        title: 'Skills',
+        body: 'Procedures the model can load when a request matches, in the open Agent Skills format, from the project, your home folder or the bundled set. /<name> is the sure way to ask for one, and the bundled skill-creator writes the next one with you.',
+      },
+      {
+        tag: 'Changed',
+        title: 'Saying always to localharness no longer covers its subcommands',
+        body: 'Each subcommand now asks on its own, once, so an old always is asked again. The skills list only reads, so it never asks.',
+      },
+    ],
+  },
+  {
+    v: 'v0.21.1',
+    date: 'Oct 24, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.21.1',
+    entries: [
+      {
+        tag: 'Fixed',
+        title: 'The phone app says when it cannot reach your box',
+        body: 'Instead of a white screen, the installed app shows a page with a Retry button and reloads on its own once the server answers again.',
+      },
+    ],
+  },
+  {
+    v: 'v0.21.0',
+    date: 'Oct 24, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.21.0',
+    entries: [
+      {
+        tag: 'Changed',
+        title: '/plugins opens Plugins inside the session',
+        body: 'Pick a plugin to enable, configure, re-run setup or disable. Closing it restarts the session once if a running plugin changed, and your conversation is kept.',
+      },
+      {
+        tag: 'Changed',
+        title: 'An outside stop signal quits the harness',
+        body: 'A stop from an IDE button, a supervisor or kill now quits as /quit does on Linux and macOS instead of being ignored, and in a plain terminal a third Ctrl-C while a turn is still stopping quits too.',
+      },
+    ],
+  },
+  {
+    v: 'v0.20.5',
+    date: 'Oct 21, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.20.5',
+    entries: [
+      {
+        tag: 'Changed',
+        title: 'One Plugins line',
+        body: 'Loaded, unconfigured and not-enabled plugins share a single banner, and the tool-count warning fires once per agent.',
+      },
+    ],
+  },
+  {
+    v: 'v0.20.4',
+    date: 'Oct 21, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.20.4',
+    entries: [
+      {
+        tag: 'Changed',
+        title: 'Tool calls wear sage',
+        body: 'Tool calls and their counters print in sage green rather than the brand green, so tool and agent are told apart by color again, and the phone\'s tool rows match.',
+      },
+    ],
+  },
+  {
+    v: 'v0.20.3',
+    date: 'Oct 21, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.20.3',
+    entries: [
+      {
+        tag: 'Changed',
+        title: 'Tool calls turn from purple to the brand green',
+        body: 'Tool calls, the startup tool count and the burst counter share the agent\'s hue and are told apart by form, and the phone matches.',
+      },
+    ],
+  },
+  {
+    v: 'v0.20.2',
+    date: 'Oct 20, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.20.2',
+    entries: [
+      {
+        tag: 'Added',
+        title: '/clear starts a fresh conversation without leaving the session',
+        body: 'Parked calls are denied and the context meter resets, while the model, settings, memory, task record and session id stay.',
+      },
+      {
+        tag: 'Changed',
+        title: 'Mobile and dispatch are off until you turn them on',
+        body: 'Like image and the browser, each comes back with one plugins enable command, and memory and autoresearch are the only plugins on by default.',
+      },
+      {
+        tag: 'Changed',
+        title: 'The design specs moved out of the public repo',
+        body: 'The README, the examples and the repo\'s plugin pages point at the user docs and the source.',
+      },
+    ],
+  },
+  {
     v: 'v0.20.1',
     date: 'Oct 20, 2026',
     url: 'https://github.com/ahwurm/localharness/releases/tag/v0.20.1',
