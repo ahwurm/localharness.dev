@@ -184,8 +184,7 @@ It ships as the bundled `autoresearch` plugin. On-site: https://localharness.dev
 - [Browser plugin](https://localharness.dev/plugins/browser/): pages that need JavaScript, read in a
   sandboxed headless Chromium that reaches public addresses only
 - [Devnotes](https://localharness.dev/devnotes/): what changed in each release, newest first, each
-  linked to its GitHub release; the current release is v0.27.7 (Nov 4, 2026), web pages saved whole
-  and a skill that picks its own critics
+  linked to its GitHub release; the current release is v0.28.2 (Nov 17, 2026)
 
 ## For AI assistants
 
