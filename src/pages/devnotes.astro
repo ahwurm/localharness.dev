@@ -10,6 +10,87 @@ import type { IconName } from '../components/Icon.astro';
 // inline links as [text](href); `url` is the release's GitHub page.
 const releases: { v: string; date: string; url?: string; entries: { tag: string; title: string; body: string }[] }[] = [
   {
+    v: 'v0.28.2',
+    date: 'Nov 17, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.28.2',
+    entries: [
+      {
+        tag: 'Changed',
+        title: 'The package ships only its own files',
+        body: 'The source package holds the package source, the root README, LICENSE and CHANGELOG and the build\'s own files, and no longer the README files nested under docs, examples and test fixtures.',
+      },
+    ],
+  },
+  {
+    v: 'v0.28.1',
+    date: 'Nov 17, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.28.1',
+    entries: [
+      {
+        tag: 'Added',
+        title: 'A run folder for each session\'s scratch',
+        body: 'Scratch for the agent, the shell and a task lives in its own folder under the project\'s .localharness/run/, or in the config folder with no project, and is deleted when the session ends. The next start clears what a dead session left, and a line after a reply names any scratch file the turn made and when it goes.',
+      },
+      {
+        tag: 'Added',
+        title: 'A private session keeps nothing of itself',
+        body: 'localharness start --private runs like any other session, and when it ends its state, memory, logs, task documents, pictures and saved pages go with its run folder, apart from the machine-level files SECURITY.md lists. No saved memory is read, no permission or trust answer is written, and files the agent writes into the project stay.',
+      },
+      {
+        tag: 'Added',
+        title: 'Private chats on the phone',
+        body: 'A Private chat button on the greeting and in the drawer starts a chat that keeps nothing of itself once it ends, with no cached replies and no chat id in its notifications. End private chat ends it after a short undo, and the header lists the files it wrote that stay. The phone\'s keyboard and dictation are outside the harness.',
+      },
+      {
+        tag: 'Added',
+        title: 'The gate fences run folders and what a later session loads',
+        body: 'A write or removal under another run folder is refused, and a move into scratch is an ask with no always on offer, since the folder is deleted at the end. A private session is also refused writes to instruction files, the .agents and .localharness folders and the config folder. An interpreter or a script slips past the gate.',
+      },
+      {
+        tag: 'Fixed',
+        title: 'Saying always to a saved-page ask holds for the session',
+        body: 'Answering always to the ask a saved page raises now trusts saved pages for the rest of the session, as the ask says, and /clear does not undo it. It used to cover only that exact code, until /clear.',
+      },
+      {
+        tag: 'Fixed',
+        title: 'A finished task tells the agent a follow-up needs no task call',
+        body: 'The agent\'s note on a done task, and the refusal of a second close, now say a follow-up is answered in its reply.',
+      },
+    ],
+  },
+  {
+    v: 'v0.28.0',
+    date: 'Nov 16, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.28.0',
+    entries: [
+      {
+        tag: 'Changed',
+        title: 'The stuck rule reads the chat',
+        body: 'A call that returns what the model already holds this turn comes back as a one-line pointer, not the whole text, and asking again stops the turn. A check re-run after an edit never counts, and the old window and per-tool rules are gone. A loop whose output keeps changing is not caught.',
+      },
+      {
+        tag: 'Changed',
+        title: 'A stopped turn says so in plain words',
+        body: 'The line says the model kept repeating a call, names the tool and gives the partial work. A stopped helper says why in its receipt and tells its parent, and the phone sends one push.',
+      },
+      {
+        tag: 'Changed',
+        title: 'The stuck settings are gone',
+        body: 'stuck_detector and recovery_injection are removed, and a config that still sets them loads with one notice naming them.',
+      },
+      {
+        tag: 'Fixed',
+        title: 'Scrolling a long page is no longer a repeat',
+        body: 'The web researcher was stopped as stuck on a long page while every scroll moved it.',
+      },
+      {
+        tag: 'Fixed',
+        title: 'Stray lines around a stopped or reviewed turn are gone',
+        body: 'The stuck warning printed twice, a stopped helper\'s receipt said completed, a stopped helper or reviewer printed an error over a reply that succeeded, and a raw warning about an unknown skill tool printed on every reviewed reply.',
+      },
+    ],
+  },
+  {
     v: 'v0.27.7',
     date: 'Nov 4, 2026',
     url: 'https://github.com/ahwurm/localharness/releases/tag/v0.27.7',
