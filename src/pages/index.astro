@@ -90,13 +90,15 @@ const jsonLd = [
       <p class="focus-in mt-6 font-mono text-sm text-dim [--fi-delay:120ms]">
         The agent harness and runtime for your local models
       </p>
-      {/* Chip tint = test status (repo docs/reference-architectures + gaps.md: vLLM AND
-           llama.cpp are live-validated on the reference machine; Ollama + LM Studio only on a
-           CPU round-trip). Green chips lead the row. No "tested" label — the green says it
+      {/* Chip tint = test status (repo docs/reference-architectures + gaps.md: vLLM, llama.cpp
+           AND Strata are live-validated on a reference machine, Strata per its
+           docs/reference-architectures/rtx-5090.md page; Ollama + LM Studio only on a CPU
+           round-trip). Green chips lead the row. No "tested" label — the green says it
            (owner 2026-07-11). */}
       <div class="focus-in mt-4 flex max-w-[300px] flex-wrap items-center justify-center gap-2 [--fi-delay:320ms] sm:max-w-none">
         <Chip icon="server" label="vLLM" tone="accent" href="https://docs.vllm.ai/en/latest/getting_started/installation/" />
         <Chip icon="cpp" label="llama.cpp" tone="accent" href="https://github.com/ggml-org/llama.cpp/releases" />
+        <Chip icon="layers" label="Strata" tone="accent" href="https://github.com/Niko1221/Strata" />
         <Chip icon="llama" label="Ollama" tone="dim" href="https://ollama.com/download" />
         <Chip icon="studio" label="LM Studio" tone="dim" href="https://lmstudio.ai/download" />
       </div>

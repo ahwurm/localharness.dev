@@ -20,7 +20,7 @@ much lower cost — your hardware, no API meter.
 - Model server: the harness can launch the model itself; `/model` lists every launch the machine
   can make (runtime, weight placement, window) and switches in place, and
   `localharness model --autostart on` starts the server with the harness
-- Backends: vLLM and llama.cpp are the tested paths — both live-verified end to end on the
+- Backends: vLLM, llama.cpp and Strata are the tested paths — all live-verified end to end on the
   maintainer's hardware (vLLM also carries an opt-in live test suite). llama.cpp serves the
   default reference configuration and both speculative-decoding configs: tool calling runs on
   the model's own chat template, the August 2026 live-use test pass recorded no tool-call parse
@@ -28,10 +28,14 @@ much lower cost — your hardware, no API meter.
   timed from outside. Ollama and LM Studio are auto-detected and speak the same OpenAI-compatible API;
   each is live-validated on a CPU round-trip (the harness starts its server and gets a real tool
   call back), with no recorded bench run.
+  Strata is a third-party server for one model family, Swift Qwen3.8 Flash-Next; the harness
+  offers it only for that model and launches an install you confirmed. It is validated with
+  the IQ3_XXS GGUF build.
 - Reference hardware: four tested configurations on an NVIDIA DGX Spark — two served by
   llama.cpp (a dense multimodal Qwen driven by its own speculative-decode head; a DeepSeek MoE
   reasoning model with a draft model) and two by vLLM — plus two proposed configs, a base Mac mini
-  and an 8 GB consumer GPU.
+  and an 8 GB consumer GPU. A single-GPU RTX 5090 workstation is tested too, serving Swift
+  Qwen3.8 Flash-Next (IQ3_XXS GGUF) through Strata.
   Recipes, measured decode rates and caveats:
   https://github.com/ahwurm/localharness/tree/main/docs/reference-architectures
 - CLI: init · start · doctor · skills · validate · model · update · acp · agent · bench · components ·
