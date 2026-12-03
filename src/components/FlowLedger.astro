@@ -1,6 +1,6 @@
 ---
 // Mobile flow representation of a plate-SVG figure — n8n / flow-builder style,
-// NOT a list (Alex 2026-07-02: "the 1234 read too much like a list"): node cards
+// NOT a list (owner 2026-07-02: "the 1234 read too much like a list"): node cards
 // hang off a continuous left rail; sequence badges sit ON the wire; loop/blocked
 // rows branch off with dashed stubs; icons make the cards read as nodes.
 // Same content as each figure's SVG, zero new claims.
@@ -42,7 +42,7 @@ const lastFlow = flowRows[flowRows.length - 1];
         const branch = kind !== 'step';
         return (
           <li class="flex items-stretch" data-edge={r.edge}>
-            <!-- rail cell: continuous wire, badge on it -->
+            {/* rail cell: continuous wire, badge on it */}
             <div class="relative flex w-6 shrink-0 items-center justify-center self-stretch">
               {i > 0 && <span class="absolute left-1/2 top-0 h-1/2 w-px -translate-x-1/2 bg-accent/40" aria-hidden="true" />}
               {r !== lastFlow && <span class="absolute left-1/2 top-1/2 h-1/2 w-px -translate-x-1/2 bg-accent/40" aria-hidden="true" />}
@@ -54,13 +54,13 @@ const lastFlow = flowRows[flowRows.length - 1];
                 <span class="relative z-10 flex size-[18px] items-center justify-center bg-accent font-mono text-[9.5px] font-semibold text-accent-ink">{r.n}</span>
               )}
             </div>
-            <!-- stub: rail → card (dashed when branching; grows with depth) -->
+            {/* stub: rail → card (dashed when branching; grows with depth) */}
             <span
               class:list={['h-px shrink-0 self-center', kind === 'blocked' ? 'bg-amber/50' : 'bg-accent/40']}
               style={`width:${6 + (r.depth ?? 0) * 14}px; ${branch ? 'background:none;border-top:1px dashed ' + (kind === 'blocked' ? 'color-mix(in srgb, var(--color-amber) 50%, transparent)' : 'color-mix(in srgb, var(--color-accent) 40%, transparent)') : ''}`}
               aria-hidden="true"
             />
-            <!-- node card -->
+            {/* node card */}
             <div
               class:list={[
                 'my-[3px] flex min-w-0 flex-1 items-center gap-2 border px-2 py-[5px]',

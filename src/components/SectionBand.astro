@@ -14,7 +14,7 @@ interface Props {
 const { icon, title, topBorder = true } = Astro.props;
 ---
 
-<div class:list={['border-b border-edge/70 bg-surface/40', topBorder && 'border-t']}>
+<div data-section-band class:list={['border-b border-edge/70 bg-surface/40', topBorder && 'border-t']}>
   <div class="container-site flex items-center gap-3 py-4 sm:py-5">
     <span class="flex size-9 shrink-0 items-center justify-center border border-accent/50 bg-accent/10">
       <Icon name={icon} class="size-4" />

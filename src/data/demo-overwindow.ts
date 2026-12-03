@@ -2,7 +2,7 @@
 // Renders as fig. 04 "Quality > Speed" (#demo-overwindow): the over-window / cruncher read.
 //
 // Provenance: recaptured 2026-07-04 on the DGX Spark reference box for v0.7.0.
-//   - repo: github.com/ahwurm/localharness @ main (fabfde4, v0.7.0 — the built-in
+//   - repo: github.com/ahwurm/localharness @ main (53de8d1, v0.7.0 — the built-in
 //     root agent was renamed `default` → `orchestrator`, so the answer panel's
 //     border title reads `orchestrator`), fresh worktree
 //   - endpoint: vLLM at localhost:8000 serving qwen3.6-27b
@@ -24,7 +24,7 @@
 //     lines). Owner call 2026-07-02 ("consolidate — keep true behavior"); the
 //     line-per-call form is surfaced in the count line's `calls` drill-down
 //     (verbatim handle + return line-count per pair, from start-odyssey.txt).
-//     Since localharness ceaff5b the REAL terminal emits this consolidated
+//     Since localharness 0c22f99 the REAL terminal emits this consolidated
 //     counter line itself — future captures need no hand-consolidation.
 //   - bus events: 253 (198 from chunk-summarizer leaves; 43 leaf windows) — bus-events-odyssey.jsonl
 //   - real duration 525.3s; the replay compresses pacing only, never text. The

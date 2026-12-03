@@ -1,12 +1,12 @@
 ---
 // The engineer deep-dive — v3 "drawn to scale". Two plates: PLATE I runtime (fig 01) → LoopPlate
-// zoom (fig 02, kept verbatim — "great"), then The Plugins: no plate (Alex 2026-10-02 — the plugins
+// zoom (fig 02, kept verbatim — "great"), then The Plugins: no plate (owner 2026-10-02 — the plugins
 // get their own landing pages, /plugins/<name>/, reached from the nav's Plugins menu); this section
 // describes the composable harness and links the six pages in code order. Legacy anchors resolve
 // via invisible alias divs: #delegation/#hard-parts/#security/#yaml nested in #system; #scope +
 // #run around GetInvolved; #memory/#context/#autoresearch are forwarded by Base.astro.
 // DelegationPlate / OverWindowDiagram stay on disk unimported. Every label verified against
-// localharness public main @ 582b69c (v0.16.0). Explainer rows are icon-led (no numeral badges —
+// localharness public main @ a2706b2 (v0.28.2). Explainer rows are icon-led (no numeral badges —
 // the plates' circled numbers trace FLOW order, not row order).
 import Base from '../layouts/Base.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
@@ -35,18 +35,28 @@ const parts: [IconName, string, string][] = [
   ['search', 'the helpers', 'specialists take delegated pieces, each in a fresh window, fenced to its job.'],
   ['server', 'the model server', 'the thinking runs on the server you already have — vLLM, llama.cpp, Ollama, LM Studio.'],
   ['repeat', 'the bus', 'every step is written down in order; the live view and the replay read it.'],
-  ['layers', 'the plugins', 'memory, chat, the phone app, pictures and autoresearch plug in — and each can be switched off.'],
+  ['layers', 'the plugins', 'memory, chat, the phone app, pictures, the browser and autoresearch plug in — and each can be switched off.'],
 ];
 
 // #loop — the gates that keep a turn honest (kept verbatim; last = failure path)
 const loopGates: [IconName, string, string][] = [
   ['gauge', 'Budgets', 'every run gets a ceiling on how many actions it may take and how long it may run, checked before each step.'],
   ['prompt', 'Act-guard', 'if the model announces a plan but then stalls without doing anything, the harness nudges it once to actually take the step.'],
-  ['check', 'Self-check', 'before a plain answer goes out, the model is asked to review its own work and confirm it, or fix it.'],
   ['repeat', 'Parse-repair', 'when the model’s tool request comes out garbled, the harness repairs the format and retries instead of crashing.'],
-  ['shield', 'Stuck-detector', 'if it keeps repeating the same move without progress, the harness first nudges it, then stops the run rather than spin forever.'],
+  ['shield', 'Stuck rule', 'if it keeps repeating the same move without progress, the harness first nudges it, then stops the run rather than spin forever.'],
 ];
 
+// #autosensing — what `start` works out by itself (last = failure path)
+const senseRows: [IconName, string, string][] = [
+  ['server', 'server', 'finds a model server already running here and uses it; with none, it looks for models on disk, then offers a download that fits this machine.'],
+  ['search', 'engine', 'works out which engine is answering; an unknown one still works, with rougher token counts.'],
+  ['gauge', 'memory', 'reads free memory on the graphics card, or system memory where the two are shared, and keeps a reserve.'],
+  ['doc', 'model', 'reads the model file itself: the window it was trained for, and whether it can draft ahead.'],
+  ['box', 'window', 'sizes the window it launches with to what free memory holds, never past what the model was trained for, then reads back what the server serves.'],
+  ['wrench', 'tool calls', 'sends a real tool request to learn how the model calls tools: natively, or in tags inside its text.'],
+  ['repeat', 'crashes', 'when a launch dies and a smaller retry serves, the next start begins from what worked, until something changes.'],
+  ['meter-off', 'no reading', 'a reading it cannot take stays blank, never guessed, and your own setting always wins.'],
+];
 // #plugins — the composable harness (last = the rule that keeps it composable)
 const pluginRows: [IconName, string, string][] = [
   ['doc', 'the manifest', 'each plugin declares in code its name, kind, commands, settings and needs.'],
@@ -64,7 +74,14 @@ const sysReceipts: [string, string, boolean][] = [
 ];
 const loopReceipts: [string, string, boolean][] = [
   ['agent/loop.py', blob('src/localharness/agent/loop.py'), true],
-  ['_demo', '/#demo-research', false],
+];
+const senseReceipts: [string, string, boolean][] = [
+  ['provider/detector.py', blob('src/localharness/provider/detector.py'), true],
+  ['cli/library.py', blob('src/localharness/cli/library.py'), true],
+  ['provider/autosense.py', blob('src/localharness/provider/autosense.py'), true],
+  ['provider/tuning.py', blob('src/localharness/provider/tuning.py'), true],
+  ['provider/lifecycle.py', blob('src/localharness/provider/lifecycle.py'), true],
+  ['provider/client.py', blob('src/localharness/provider/client.py'), true],
 ];
 const pluginReceipts: [string, string, boolean][] = [
   ['plugins/api.py', blob('src/localharness/plugins/api.py'), true],
@@ -81,12 +98,12 @@ const pluginReceipts: [string, string, boolean][] = [
 >
   <h1 class="sr-only">LocalHarness — architecture</h1>
 
-  <!-- #system — PLATE I: the whole shipped runtime, one request finding its way through. -->
+  {/* #system — PLATE I: the whole shipped runtime, one request finding its way through. */}
   <section id="system" data-reveal>
     <SectionBand icon="box" title="The System" />
     <div class="container-site py-16 sm:py-20">
-      <!-- legacy alias anchors for the removed delegation section (Plate I carries
-           the fenced-helpers story): #delegation #hard-parts #security #yaml -->
+      {/* legacy alias anchors for the removed delegation section (Plate I carries
+           the fenced-helpers story): #delegation #hard-parts #security #yaml */}
       <div id="delegation"><div id="hard-parts"><div id="security"><div id="yaml"></div></div></div></div>
       <FigureFrame num="01" caption="PLATE I — the shipped runtime: one request finding its way through">
         <RuntimePlate />
@@ -112,7 +129,7 @@ const pluginReceipts: [string, string, boolean][] = [
     </div>
   </section>
 
-  <!-- #loop — one turn and the gates that keep it honest (kept verbatim — fig. 02). -->
+  {/* #loop — one turn and the gates that keep it honest (kept verbatim — fig. 02). */}
   <section id="loop" data-reveal>
     <SectionBand icon="repeat" title="The Loop" />
     <div class="container-site py-16 sm:py-20">
@@ -149,7 +166,33 @@ const pluginReceipts: [string, string, boolean][] = [
     </div>
   </section>
 
-  <!-- #plugins — the composable harness: no plate; each plugin has its own page. -->
+  {/* #autosensing — what `start` works out instead of asking: no plate. */}
+  <section id="autosensing" data-reveal>
+    <SectionBand icon="gauge" title="Autosensing" />
+    <div class="container-site py-16 sm:py-20">
+      <p class="eyebrow">what it works out</p>
+      <p class="mt-3 max-w-prose text-sm text-dim">It works facts out by itself — it tests where it can, reads where it must, and when nothing answers, it does not guess.</p>
+      <ul class="mt-3 grid gap-x-12 gap-y-2.5 xl:grid-flow-col xl:grid-rows-4">
+        {senseRows.map(([icon, kw, clause]) => (
+          <li class="flex items-start gap-3">
+            <Icon name={icon} class="size-4" />
+            <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span class="font-mono text-[13px] text-ink">{kw}</span>
+              <span class="text-sm text-dim">{clause}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs">
+        <span class="text-dim">_deeper</span>
+        {senseReceipts.map(([label, href, ext]) => (
+          <a href={href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} class="text-accent/80 transition-colors hover:text-accent">{label} ↗</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* #plugins — the composable harness: no plate; each plugin has its own page. */}
   <section id="plugins" data-reveal>
     <SectionBand icon="layers" title="The Plugins" topBorder={false} />
     <div class="container-site py-16 sm:py-20">
@@ -188,8 +231,8 @@ const pluginReceipts: [string, string, boolean][] = [
     </div>
   </section>
 
-  <!-- Legacy alias anchors for the dropped sections (Base.astro redirect ids + old
-       llms.txt links): #scope ("what it isn't") and #run ("run it") land on the close. -->
+  {/* Legacy alias anchors for the dropped sections (Base.astro redirect ids + old
+       llms.txt links): #scope ("what it isn't") and #run ("run it") land on the close. */}
   <div id="scope">
     <div id="run">
       <GetInvolved />

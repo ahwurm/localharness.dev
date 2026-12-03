@@ -16,9 +16,9 @@ import FlowLedger from './FlowLedger.astro';
 
 <figure
   role="img"
-  aria-label="Plate one of the architecture drawing: the shipped LocalHarness runtime — one request finding its way through, numbered one to seven along the solid request path. One: you type into the terminal channel. Two: the channel routes the request to the orchestrator, which scores an agent card by keyword, Jaccard and capability — live per-turn wiring is still planned. Three: the agent loop takes the turn, running its ReAct cycle of reason, act, observe. Four: the context manager builds a token-budgeted window, compacting at eighty percent, and the model client completes it against a local model server — vLLM, llama.cpp, Ollama or LM Studio. Five: the loop dispatches tool calls to the tool system, where the registry validates them and fires pre and post hooks, running fenced built-ins, MCP servers and the five bundled plugins — image, web, memory, dispatch and autoresearch, detailed on Plate two. Six: the memory slot, filled by the memory plugin, adds recalled context back into the loop each turn. Seven: the fenced built-in tools run and return their result for the loop to observe. Underneath runs a pub/sub spine, drawn dashed: the terminal streams and the loop publishes every step to the typed, append-only event bus; bus-events dot jsonl is the log of record, replayable and resumable. Config loads YAML from org to division to agent."
+  aria-label="Plate one of the architecture drawing: the shipped LocalHarness runtime — one request finding its way through, numbered one to seven along the solid request path. One: you type into the terminal channel. Two: the channel routes the request to the orchestrator, which keeps a card for each agent and routes by name. Three: the agent loop takes the turn, running its ReAct cycle of reason, act, observe. Four: the context manager builds a token-budgeted window, compacting at eighty percent, and the model client completes it against a local model server — vLLM, llama.cpp, Ollama or LM Studio. Five: the loop dispatches tool calls to the tool system, where the registry validates them and fires pre and post hooks, running fenced built-ins, MCP servers and the bundled plugins — image, mobile, memory, dispatch, autoresearch and browser, each with its own page. Six: the memory slot, filled by the memory plugin, adds recalled context back into the loop each turn. Seven: the fenced built-in tools run and return their result for the loop to observe. Underneath runs a pub/sub spine, drawn dashed: the terminal streams and the loop publishes every step to the typed, append-only event bus; bus-events dot jsonl is the log of record, replayable and resumable. Config loads YAML from org to division to agent."
 >
-  <!-- sm+: architectural plate -->
+  {/* sm+: architectural plate */}
   <div class="hidden w-full lg:block" aria-hidden="true">
     <svg viewBox="0 0 1160 532" class="w-full">
       <defs>
@@ -33,16 +33,16 @@ import FlowLedger from './FlowLedger.astro';
         </marker>
       </defs>
 
-      <!-- ===== header ===== -->
+      {/* ===== header ===== */}
       <rect x="16" y="18" width="20" height="20" class="fill-accent"></rect>
       <text x="26" y="33" text-anchor="middle" class="fill-accent-ink font-mono text-[12px] font-semibold">I</text>
       <text x="46" y="34" class="fill-ink font-sans text-[15px] font-semibold">The runtime — shipped</text>
 
-      <text x="1144" y="16" text-anchor="end" class="fill-dim font-mono text-[8px]">LH-ARCH-001 · PLATE I · SHEET 1 OF 2</text>
-      <text x="1144" y="27" text-anchor="end" class="fill-dim font-mono text-[8px]">REV 98682e4 · 2026-10-02 (memory + plugins boxes)</text>
+      <text x="1144" y="16" text-anchor="end" class="fill-dim font-mono text-[8px]">LH-ARCH-001 · PLATE I · SHEET 1 OF 1</text>
+      <text x="1144" y="27" text-anchor="end" class="fill-dim font-mono text-[8px]">REV a2706b2 · 2026-11-17</text>
       <text x="1144" y="63" text-anchor="end" class="fill-dim font-mono text-[9px]">ReAct while-loop · bus · fenced tools · local model</text>
 
-      <!-- groups legend -->
+      {/* groups legend */}
       <text x="16" y="62" class="fill-dim font-mono text-[8px]">GROUPS</text>
       <rect x="64" y="53" width="10" height="10" class="fill-accent/20 stroke-accent"></rect>
       <text x="78" y="62" class="fill-dim font-mono text-[8px]">RUNTIME</text>
@@ -61,36 +61,36 @@ import FlowLedger from './FlowLedger.astro';
 
       <line x1="16" y1="76" x2="1144" y2="76" class="stroke-edge" stroke-width="1"></line>
 
-      <!-- ===== solid request-path edges (drawn first, boxes sit over the ends) ===== -->
+      {/* ===== solid request-path edges (drawn first, boxes sit over the ends) ===== */}
       <g class="fill-none stroke-accent" stroke-width="1.4">
         <line x1="127" y1="158" x2="127" y2="171" marker-end="url(#p1-solid)"></line>
         <line x1="371" y1="158" x2="371" y2="171" marker-end="url(#p1-solid)"></line>
         <path d="M226,199 L245,199 L245,138 L263,138" marker-end="url(#p1-solid)"></path>
-        <line x1="371" y1="232" x2="371" y2="293" marker-end="url(#p1-solid)"></line>
+        <line x1="371" y1="220" x2="371" y2="293" marker-end="url(#p1-solid)"></line>
         <line x1="484" y1="325" x2="495" y2="325" marker-end="url(#p1-solid)"></line>
         <path d="M678,320 L697,320 L697,142 L715,142" marker-end="url(#p1-solid)"></path>
         <line x1="678" y1="336" x2="715" y2="336" marker-end="url(#p1-solid)"></line>
         <line x1="730" y1="366" x2="730" y2="409" marker-end="url(#p1-solid)"></line>
       </g>
 
-      <!-- ===== dashed pub/sub spine ===== -->
+      {/* ===== dashed pub/sub spine ===== */}
       <g class="fill-none stroke-dim" stroke-width="1.2" stroke-dasharray="4 4">
         <line x1="100" y1="226" x2="100" y2="293" marker-end="url(#p1-dash)"></line>
         <line x1="264" y1="344" x2="227" y2="344" marker-end="url(#p1-dash)"></line>
         <line x1="716" y1="350" x2="679" y2="350" marker-end="url(#p1-dash)"></line>
         <line x1="478" y1="196" x2="489" y2="196"></line>
       </g>
-      <!-- memory recall spine (cross-plate, cyan) -->
+      {/* memory recall spine (cross-plate, cyan) */}
       <path d="M226,442 L245,442 L245,352 L263,352" class="fill-none stroke-mem" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#p1-mem)"></path>
 
-      <!-- edge labels -->
+      {/* edge labels */}
       <text x="108" y="255" class="fill-dim font-mono text-[8.5px]">stream</text>
       <text x="379" y="285" class="fill-dim font-mono text-[8.5px]">deploy</text>
       <text x="645" y="255" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">complete()</text>
       <text x="819" y="287" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">dispatch</text>
       <text x="745" y="391" class="fill-dim font-mono text-[8.5px]">run</text>
 
-      <!-- ===== CHANNELS ===== -->
+      {/* ===== CHANNELS ===== */}
       <rect x="16" y="92" width="222" height="150" rx="0" class="fill-none stroke-infra/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="28" y="85" width="54" height="14" class="fill-bg stroke-infra" stroke-width="1"></rect>
       <text x="55" y="95" text-anchor="middle" class="fill-infra font-mono text-[8px]">CHANNELS</text>
@@ -104,7 +104,7 @@ import FlowLedger from './FlowLedger.astro';
       <text x="127" y="203" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">Rich · prompt_toolkit</text>
       <text x="127" y="215" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">subscribes: Action · TaskComplete</text>
 
-      <!-- ===== ORCHESTRATOR ===== -->
+      {/* ===== ORCHESTRATOR ===== */}
       <rect x="252" y="92" width="438" height="150" class="fill-none stroke-orch/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="264" y="85" width="80" height="14" class="fill-bg stroke-orch" stroke-width="1"></rect>
       <text x="304" y="95" text-anchor="middle" class="fill-orch font-mono text-[8px]">ORCHESTRATOR</text>
@@ -113,16 +113,15 @@ import FlowLedger from './FlowLedger.astro';
       <text x="471" y="135" text-anchor="middle" class="fill-ink font-mono text-[12px]">AgentCreationWorkflow</text>
       <text x="471" y="149" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">discuss → configure → confirm → deploy → aftercare</text>
 
-      <rect x="264" y="172" width="214" height="60" class="fill-bg stroke-orch/70" stroke-width="1.3"></rect>
-      <text x="371" y="189" text-anchor="middle" class="fill-ink font-mono text-[12px]">AgentCardRegistry</text>
-      <text x="371" y="203" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">score_card: keyword+Jaccard+capability</text>
-      <text x="371" y="215" text-anchor="middle" class="fill-dim font-mono text-[8.5px] italic">live turn wiring: planned (MULTI-02)</text>
+      <rect x="264" y="172" width="214" height="48" class="fill-bg stroke-orch/70" stroke-width="1.3"></rect>
+      <text x="371" y="191" text-anchor="middle" class="fill-ink font-mono text-[12px]">AgentCardRegistry</text>
+      <text x="371" y="205" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">generate_card · refresh · register</text>
 
       <rect x="490" y="172" width="188" height="48" class="fill-bg stroke-orch/70" stroke-width="1.3"></rect>
       <text x="584" y="191" text-anchor="middle" class="fill-ink font-mono text-[12px]">AgentCard</text>
       <text x="584" y="205" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">capability registry</text>
 
-      <!-- ===== PROVIDER ===== -->
+      {/* ===== PROVIDER ===== */}
       <rect x="704" y="92" width="236" height="140" class="fill-none stroke-amber/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="716" y="85" width="54" height="14" class="fill-bg stroke-amber" stroke-width="1"></rect>
       <text x="743" y="95" text-anchor="middle" class="fill-amber font-mono text-[8px]">PROVIDER</text>
@@ -133,10 +132,10 @@ import FlowLedger from './FlowLedger.astro';
       <text x="822" y="161" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">serialized · XML fallback</text>
 
       <rect x="716" y="178" width="212" height="42" class="fill-bg stroke-amber/70" stroke-width="1.3"></rect>
-      <text x="822" y="195" text-anchor="middle" class="fill-ink font-mono text-[12px]">Detector</text>
+      <text x="822" y="195" text-anchor="middle" class="fill-ink font-mono text-[12px]">detect_provider</text>
       <text x="822" y="209" text-anchor="middle" class="fill-dim font-mono text-[8.5px]"><tspan class="fill-accent">vLLM</tspan> · <tspan class="fill-accent">llama.cpp</tspan> · Ollama · LM Studio</text>
 
-      <!-- ===== CONFIG ===== -->
+      {/* ===== CONFIG ===== */}
       <rect x="954" y="92" width="190" height="132" class="fill-none stroke-edge" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="966" y="85" width="42" height="14" class="fill-bg stroke-edge" stroke-width="1"></rect>
       <text x="987" y="95" text-anchor="middle" class="fill-dim font-mono text-[8px]">CONFIG</text>
@@ -149,7 +148,7 @@ import FlowLedger from './FlowLedger.astro';
       <text x="1049" y="191" text-anchor="middle" class="fill-ink font-mono text-[12px]">HarnessConfig</text>
       <text x="1049" y="205" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">Pydantic · validation</text>
 
-      <!-- ===== INFRA ===== -->
+      {/* ===== INFRA ===== */}
       <rect x="16" y="268" width="222" height="236" class="fill-none stroke-infra/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="28" y="261" width="36" height="14" class="fill-bg stroke-infra" stroke-width="1"></rect>
       <text x="46" y="271" text-anchor="middle" class="fill-infra font-mono text-[8px]">INFRA</text>
@@ -157,7 +156,7 @@ import FlowLedger from './FlowLedger.astro';
       <rect x="28" y="294" width="198" height="58" class="fill-bg stroke-infra/70" stroke-width="1.3"></rect>
       <text x="127" y="311" text-anchor="middle" class="fill-ink font-mono text-[12px]">EventBus</text>
       <text x="127" y="325" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">typed · ordered · append-only</text>
-      <text x="127" y="337" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">26 event types · JSONL persist</text>
+      <text x="127" y="337" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">39 event types · JSONL persist</text>
       <text x="127" y="349" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">publish / subscribe / replay</text>
 
       <rect x="28" y="364" width="198" height="44" class="fill-bg stroke-infra/70" stroke-width="1.3"></rect>
@@ -170,7 +169,7 @@ import FlowLedger from './FlowLedger.astro';
       <text x="127" y="451" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">plugins/slot.py · one occupant</text>
       <text x="127" y="463" text-anchor="middle" class="fill-mem font-mono text-[8.5px]">filled by the memory plugin</text>
 
-      <!-- ===== AGENT RUNTIME (the heart) ===== -->
+      {/* ===== AGENT RUNTIME (the heart) ===== */}
       <rect x="252" y="268" width="438" height="236" class="fill-none stroke-accent/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="264" y="261" width="82" height="14" class="fill-bg stroke-accent" stroke-width="1"></rect>
       <text x="305" y="271" text-anchor="middle" class="fill-accent font-mono text-[8px]">AGENT RUNTIME</text>
@@ -191,8 +190,8 @@ import FlowLedger from './FlowLedger.astro';
       <text x="374" y="394" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">messages · iteration · actions · tokens</text>
 
       <rect x="264" y="410" width="104" height="36" class="fill-bg stroke-accent/70" stroke-width="1.3"></rect>
-      <text x="316" y="425" text-anchor="middle" class="fill-ink font-mono text-[11px]">StuckDetector</text>
-      <text x="316" y="437" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">window=5 · esc@3</text>
+      <text x="316" y="425" text-anchor="middle" class="fill-ink font-mono text-[11px]">repeats()</text>
+      <text x="316" y="437" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">pointer, then stop</text>
 
       <rect x="380" y="410" width="104" height="36" class="fill-bg stroke-accent/70" stroke-width="1.3"></rect>
       <text x="432" y="425" text-anchor="middle" class="fill-ink font-mono text-[11px]">KillWatcher</text>
@@ -200,7 +199,7 @@ import FlowLedger from './FlowLedger.astro';
 
       <rect x="264" y="454" width="220" height="36" class="fill-bg stroke-accent/70" stroke-width="1.3"></rect>
       <text x="374" y="469" text-anchor="middle" class="fill-ink font-mono text-[12px]">BudgetTracker</text>
-      <text x="374" y="482" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">max_actions · max_minutes</text>
+      <text x="374" y="482" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">max_actions · max_duration_minutes</text>
 
       <rect x="496" y="366" width="182" height="124" class="fill-bg stroke-accent/70" stroke-width="1.3"></rect>
       <text x="587" y="388" text-anchor="middle" class="fill-ink font-mono text-[12px]">Compaction</text>
@@ -208,7 +207,7 @@ import FlowLedger from './FlowLedger.astro';
       <text x="587" y="430" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">ToolResultCap → … →</text>
       <text x="587" y="444" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">FullAutoCompact → compact.md</text>
 
-      <!-- ===== TOOL SYSTEM ===== -->
+      {/* ===== TOOL SYSTEM ===== */}
       <rect x="704" y="268" width="440" height="236" class="fill-none stroke-tool/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="716" y="261" width="70" height="14" class="fill-bg stroke-tool" stroke-width="1"></rect>
       <text x="751" y="271" text-anchor="middle" class="fill-tool font-mono text-[8px]">TOOL SYSTEM</text>
@@ -237,11 +236,12 @@ import FlowLedger from './FlowLedger.astro';
 
       <rect x="1000" y="410" width="132" height="76" class="fill-bg stroke-tool/70" stroke-width="1.3"></rect>
       <text x="1066" y="428" text-anchor="middle" class="fill-ink font-mono text-[12px]">Plugins</text>
-      <text x="1066" y="444" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">image · web · memory</text>
-      <text x="1066" y="458" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">dispatch · autoresearch</text>
-      <text x="1066" y="472" text-anchor="middle" class="fill-mem font-mono text-[8.5px]">— each has its own page —</text>
+      <text x="1066" y="442" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">image · mobile · memory</text>
+      <text x="1066" y="454" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">dispatch · autoresearch</text>
+      <text x="1066" y="466" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">browser</text>
+      <text x="1066" y="479" text-anchor="middle" class="fill-mem font-mono text-[8.5px]">— each has its own page —</text>
 
-      <!-- ===== flow badges (on the request-path edges, in order) ===== -->
+      {/* ===== flow badges (on the request-path edges, in order) ===== */}
       <g>
         <circle cx="127" cy="165" r="7" class="fill-accent"></circle>
         <text x="127" y="168" text-anchor="middle" class="fill-accent-ink font-mono text-[9px] font-semibold">1</text>
@@ -259,7 +259,7 @@ import FlowLedger from './FlowLedger.astro';
         <text x="730" y="391" text-anchor="middle" class="fill-accent-ink font-mono text-[9px] font-semibold">7</text>
       </g>
 
-      <!-- ===== KEY row ===== -->
+      {/* ===== KEY row ===== */}
       <text x="16" y="522" class="fill-dim font-mono text-[8.5px]">KEY</text>
       <line x1="44" y1="519" x2="64" y2="519" class="stroke-accent" stroke-width="1.4" marker-end="url(#p1-solid)"></line>
       <text x="70" y="522" class="fill-dim font-mono text-[8.5px]">request path</text>
@@ -272,12 +272,12 @@ import FlowLedger from './FlowLedger.astro';
     </svg>
   </div>
 
-  <!-- <sm: node-wire rail — same nine-step story in user-flow order -->
+  {/* <sm: node-wire rail — same nine-step story in user-flow order */}
   <FlowLedger
     class="lg:hidden"
     rows={[
       { n: 1, icon: 'prompt', title: 'you type', text: 'into the terminal channel' },
-      { n: 2, icon: 'layers', title: 'the orchestrator routes', text: 'scores an agent card — live wiring is planned', tone: 'amber' },
+      { n: 2, icon: 'layers', title: 'the orchestrator routes', text: 'keeps a card per agent, routes by name' },
       { n: 3, icon: 'agent', title: 'the agent loop', text: 'reason → act → observe', tone: 'accent' },
       { n: 4, icon: 'doc', title: 'the context window', text: 'built each turn, compacted at 80%' },
       { n: 5, icon: 'server', title: 'the model completes', text: 'locally — vLLM · llama.cpp · Ollama · LM Studio' },

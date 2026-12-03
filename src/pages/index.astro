@@ -2,12 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import CodeBlock from '../components/CodeBlock.astro';
-import DemoPane from '../components/DemoPane.astro';
-import TraceFlow from '../components/TraceFlow.astro';
 import SectionBand from '../components/SectionBand.astro';
-import { d1Lines, d3Lines, eventTotal } from '../data/demo-session';
-import { d4Lines, agentsTailMeter } from '../data/demo-agents';
-import { whyLocalSearchLines } from '../data/demo-why-local-search';
+import TerminalPane from '../components/TerminalPane.astro';
+import fig01Take from '../data/terminal/fig01.json';
+import { pypiVersion } from '../data/pypi';
+import fig02 from '../data/terminal/fig02.json';
 import Chip from '../components/Chip.astro';
 import Card from '../components/Card.astro';
 import { PLUGINS } from '../data/plugins';
@@ -18,16 +17,35 @@ import GetInvolved from '../components/GetInvolved.astro';
 // v0.9.9 (trusted publishing fires on every GitHub release), verified by a
 // clean-env install test before this swap.
 const install = `uv tool install localharness
-localharness init
 localharness start`;
 
-// The LOCAL_/HARNESS startup banner exactly as `localharness start` prints it —
-// extracted mechanically from .planning/captures/start-main.txt into banner.txt.
+// fig. 01's banner row shows the latest PyPI release (the take's own version when PyPI does not answer); its wordmark rows are drawn smaller (wm).
+const isWm = (l: (typeof fig01Take.lines)[number]) => l.rows.some((r) => r.some(([t]) => /[█╗╔╚╝║═]/.test(String(t))));
+const wmFirst = fig01Take.lines.findIndex(isWm), wmLast = fig01Take.lines.findLastIndex(isWm);
+const fig01 = {
+  ...fig01Take,
+  lines: fig01Take.lines.map((l, k) => ({
+    ...(pypiVersion && /^v\d+\.\d+/.test(String(l.rows[0]?.[0]?.[0])) ? { ...l, rows: [[['v' + pypiVersion, l.rows[0][0][1]], ...l.rows[0].slice(1)], ...l.rows.slice(1)] } : l),
+    wm: k >= wmFirst && k <= wmLast,
+  })),
+};
+const SETUP_SKILL_URL = 'https://raw.githubusercontent.com/ahwurm/localharness/a985077e8a767e3609a27f9b388fef93c50e2ab4/skills/localharness-setup/SKILL.md';
+const skillPrompt = `Set up localharness on this machine with its setup skill. Read ${SETUP_SKILL_URL}`;
+const AUTOSENSING_URL = '/architecture/#autosensing';
+const blob = (p: string) => `https://github.com/ahwurm/localharness/blob/main/${p}`;
+const refArch = 'https://github.com/ahwurm/localharness/tree/main/docs/reference-architectures';
+const steps: { icon: 'download' | 'server' | 'prompt'; label: string; text: string }[] = [
+  { icon: 'download', label: 'model', text: 'download any open-source model' },
+  { icon: 'server', label: 'engine', text: 'download a compatible inference engine' },
+  { icon: 'prompt', label: 'harness', text: 'download & run localharness' },
+];
+
+// The LOCAL/HARNESS startup banner exactly as `localharness start` prints it —
+// extracted mechanically from cli/ui.py's _WORDMARK into banner.txt.
 // The blank separator row is reinserted between the two words.
 import bannerRaw from '../data/banner.txt?raw';
 const rows = bannerRaw.split('\n');
 const banner = [...rows.slice(0, 6), '', ...rows.slice(6)].join('\n');
-const d3Events = d3Lines.flatMap((l) => l.ev ?? []);
 
 const jsonLd = [
   {
@@ -35,7 +53,7 @@ const jsonLd = [
     '@type': 'SoftwareApplication',
     name: 'LocalHarness',
     description:
-      'Run AI agents on the model you already run locally. LocalHarness does not serve models — it sits on top of the server you already have (vLLM, llama.cpp, Ollama, or LM Studio) and gives it real agents: tools, memory, and permissions, written in YAML instead of Python. Free and open source. Nothing leaves your machine, and there is no per-token bill.',
+      'Run AI agents on the model you already run locally. LocalHarness sits on top of the server you already have, or starts one for you (vLLM, llama.cpp, Ollama, or LM Studio) and gives it real agents: tools, memory, and permissions, written in YAML instead of Python. Free and open source. Nothing leaves your machine, and there is no per-token bill.',
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'Linux, macOS',
     url: 'https://localharness.dev',
@@ -57,11 +75,12 @@ const jsonLd = [
 ---
 
 <Base
+  snap
   title="LocalHarness — AI agents on your own hardware"
   description="Run AI agents on the model you already run at home. LocalHarness gives vLLM, llama.cpp, Ollama, or LM Studio real agents — tools, memory, and permissions — with no per-token bill and nothing leaving your machine."
   jsonLd={jsonLd}
 >
-  <!-- Hero -->
+  {/* Hero */}
   <section class="glow">
     <div class="container-site flex flex-col items-center pb-14 pt-14 text-center sm:pt-20">
       <h1 class="sr-only">LocalHarness — AI agents on your own hardware</h1>
@@ -71,11 +90,10 @@ const jsonLd = [
       <p class="focus-in mt-6 font-mono text-sm text-dim [--fi-delay:120ms]">
         The agent harness and runtime for your local models
       </p>
-      <!-- Chip tint = test status (repo docs/reference-architectures + gaps.md: vLLM AND
-           llama.cpp are tier 1, both live-verified end to end — llama.cpp serves the default
-           reference config; Ollama + LM Studio auto-detected, same API,
-           not yet proven). Green chips lead the row. No "tested" label — the green says it
-           (Alex 2026-07-11). -->
+      {/* Chip tint = test status (repo docs/reference-architectures + gaps.md: vLLM AND
+           llama.cpp are live-validated on the reference machine; Ollama + LM Studio only on a
+           CPU round-trip). Green chips lead the row. No "tested" label — the green says it
+           (owner 2026-07-11). */}
       <div class="focus-in mt-4 flex max-w-[300px] flex-wrap items-center justify-center gap-2 [--fi-delay:320ms] sm:max-w-none">
         <Chip icon="server" label="vLLM" tone="accent" href="https://docs.vllm.ai/en/latest/getting_started/installation/" />
         <Chip icon="cpp" label="llama.cpp" tone="accent" href="https://github.com/ggml-org/llama.cpp/releases" />
@@ -89,327 +107,153 @@ const jsonLd = [
       />
       <div class="focus-in mt-6 flex flex-wrap items-center justify-center gap-3 [--fi-delay:540ms]">
         <Button href="https://github.com/ahwurm/localharness" external>view on github</Button>
-        <Button href="#demo-section" variant="outline">watch it work</Button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Getting Started (#demo-section > #demo-startup) — cold start to a working agent;
-       terminal + get-running journey. FIRST demo section; #demo-section is the hero
-       "watch it work" scroll target, so it stays here. -->
-  <section id="demo-section" data-reveal>
-    <SectionBand icon="prompt" title="Getting Started" />
-    <div id="demo-startup" class="container-site py-16 sm:py-20">
-      <div class="gap-10 xl:grid xl:grid-cols-[3fr_2fr] xl:min-h-[23rem]">
-        <div class="min-w-0 xl:h-0 xl:min-h-full xl:flex xl:flex-col">
-          <p class="mb-2 font-mono text-xs"><span class="text-accent/80">fig. 01</span></p>
-          <DemoPane key="d1" title="~/localharness — real session · qwen3.6-27b on vLLM" lines={d1Lines} boxClass="xl:flex-1 xl:min-h-0" bodyClass="xl:flex-1 xl:min-h-0" />
-        </div>
-        <div class="mt-6 xl:mt-0">
-          <!-- THE JOURNEY — numbered square-badge strip: model → server → three lines → agent -->
-          <p class="eyebrow">the journey</p>
-          <ol class="mt-3 space-y-2.5">
-            <li class="flex items-center gap-3">
-              <span class="flex size-5 shrink-0 items-center justify-center border border-accent/50 bg-accent/10 font-mono text-[11px] font-semibold text-accent">1</span>
-              <Icon name="download" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">model</span>
-                <span class="text-sm text-dim">download any open-source model</span>
-              </span>
-            </li>
-            <li class="flex items-center gap-3">
-              <span class="flex size-5 shrink-0 items-center justify-center border border-accent/50 bg-accent/10 font-mono text-[11px] font-semibold text-accent">2</span>
-              <Icon name="server" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">server</span>
-                <span class="text-sm text-dim"><span class="text-accent/80">vLLM</span> · <span class="text-accent/80">llama.cpp</span> · Ollama · LM Studio</span>
-              </span>
-            </li>
-            <li class="flex items-center gap-3">
-              <span class="flex size-5 shrink-0 items-center justify-center border border-accent/50 bg-accent/10 font-mono text-[11px] font-semibold text-accent">3</span>
-              <Icon name="prompt" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">three lines</span>
-                <span class="text-sm text-dim">install · init · start</span>
-              </span>
-            </li>
-            <li class="flex items-center gap-3">
-              <span class="flex size-5 shrink-0 items-center justify-center border border-accent/50 bg-accent/10 font-mono text-[11px] font-semibold text-accent">4</span>
-              <Icon name="agent" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">agent</span>
-                <span class="text-sm text-dim">zero to agent</span>
-              </span>
-            </li>
-          </ol>
-
-          <!-- WHAT INIT DOES — icon-led lockups (no numerals), the three init facts -->
-          <p class="eyebrow mt-8">what init does</p>
-          <ul class="mt-3 space-y-2.5">
-            <li class="flex items-center gap-3">
-              <Icon name="search" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">probes for what's running</span>
-                <span class="text-sm text-dim">checks localhost for a live server</span>
-              </span>
-            </li>
-            <li class="flex items-center gap-3">
-              <Icon name="check" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">confirms it can act</span>
-                <span class="text-sm text-dim">can trigger a command, not just chat</span>
-              </span>
-            </li>
-            <li class="flex items-center gap-3">
-              <Icon name="gauge" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">sets the limit itself</span>
-                <span class="text-sm text-dim">reads it straight off the server</span>
-              </span>
-            </li>
-          </ul>
-        </div>
+        <Button href="#why-demo" variant="outline">watch it work</Button>
       </div>
     </div>
   </section>
 
   <section id="why-local" data-reveal>
-    <SectionBand icon="cloud-off" title="Why Local" />
+    <SectionBand icon="cloud-off" title="Why localharness" />
     <div class="container-site py-16 sm:py-20">
       <div class="gap-10 xl:grid xl:grid-cols-[3fr_2fr]">
-        <div class="min-w-0">
-          <p class="mb-2 font-mono text-xs"><span class="text-accent/80">fig. 02</span></p>
-          <DemoPane key="wl" title="~/localharness — real session · qwen-27b-swift-1.5 on llama.cpp" lines={whyLocalSearchLines} boxClass="" bodyClass="" endAtAnswer />
+        <div id="why-demo" class="min-w-0 xl:flex xl:flex-col">
+          <p class="mb-4 font-mono text-xl font-semibold tracking-[-0.01em] text-ink xl:hidden">we asked the harness</p>
+          <TerminalPane title="fig. 01" mobileTitle="localharness CLI" fill class="xl:flex-1 xl:self-stretch" data={fig02 as any} />
         </div>
-        <div class="mt-6 xl:mt-0">
-          <p class="eyebrow">where local wins</p>
-          <ul class="mt-3 space-y-4">
-            <li class="flex items-center gap-3">
-              <Icon name="gauge" class="size-4" />
+        <div class="mt-6 xl:mt-0 xl:flex xl:flex-col">
+          <p class="font-mono text-[0.8125rem] font-[520] tracking-[0.08em] text-accent">Local AI is difficult</p>
+          <ul class="mt-1.5 space-y-1.5">
+            <li class="flex items-start gap-3">
+              <Icon name="server" class="mt-0.5 size-4" />
               <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">fits your hardware</span>
-                <span class="text-sm text-dim">sized from the model's own files</span>
+                <span class="font-mono text-[13px] text-ink">hardware limitations</span>
+                <span class="text-sm text-dim">localharness manages local model serving, weight-offloading, and KV cache allotment right-sized to a user's hardware</span>
               </span>
             </li>
-            <li class="flex items-center gap-3">
-              <Icon name="server" class="size-4" />
+            <li class="flex items-start gap-3">
+              <Icon name="gauge" class="mt-0.5 size-4" />
               <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">the model server</span>
-                <span class="text-sm text-dim">found, served, swapped, autostarted</span>
+                <span class="font-mono text-[13px] text-ink">local benchmarks</span>
+                <span class="text-sm text-dim">localharness ships a 'metaharness' to narrow the capability gap between local and frontier AI, with guidance on planning, task coordination, execution, and review</span>
               </span>
             </li>
-            <li class="flex items-center gap-3">
-              <Icon name="lock" class="size-4" />
+            <li class="flex items-start gap-3">
+              <Icon name="doc" class="mt-0.5 size-4" />
               <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">private by default</span>
-                <span class="text-sm text-dim">no account, no telemetry</span>
-              </span>
-            </li>
-            <li class="flex items-center gap-3">
-              <Icon name="shield" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">permissions</span>
-                <span class="text-sm text-dim">one gate before every tool call</span>
+                <span class="font-mono text-[13px] text-ink">long contexts</span>
+                <span class="text-sm text-dim">localharness offers a native 'cruncher' agent to break apart and programmatically interact with large contexts. localharness also delivers task-aware autocompaction to improve task completion for longer tasks or for users who can only support small context windows</span>
               </span>
             </li>
           </ul>
-                    <div class="mt-8">
-            <p class="eyebrow">tenets</p>
-            <ul class="mt-3 space-y-4">
-              <li class="flex items-center gap-3">
-                <Icon name="shield" class="size-4" />
-                <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span class="font-mono text-[13px] text-ink">privilege separation</span>
-                  <span class="text-sm text-dim">exec and untrusted web kept apart</span>
-                </span>
-              </li>
-              <li class="flex items-center gap-3">
-                <Icon name="layers" class="size-4" />
-                <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span class="font-mono text-[13px] text-ink">core + plugins</span>
-                  <span class="text-sm text-dim">a small core, everything else a plugin</span>
-                </span>
-              </li>
-              <li class="flex items-center gap-3">
-                <Icon name="repeat" class="size-4" />
-                <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span class="font-mono text-[13px] text-ink">event bus</span>
-                  <span class="text-sm text-dim">one extensible, flexible spine</span>
-                </span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
-
-  <!-- Demo (#demo-research) — the agent loop, out of the box; web search included,
-       delegated to a web-quarantined child. -->
-  <section id="demo-research" data-reveal>
-    <SectionBand icon="search" title="Demo" />
-    <div class="container-site py-16 sm:py-20">
-      <p class="mb-2 font-mono text-xs">
-        <span class="text-accent/80">fig. 03</span> <span class="text-ink">— “Find the best open-weight coding model for an NVIDIA DGX Spark.”</span>
-      </p>
-      <div data-demo-scope id="demo-research-scope" class="grid gap-6 xl:grid-cols-[1.2fr_1fr]">
-        <DemoPane
-          key="d3"
-          title="~/localharness — the agent loop, out of the box"
-          lines={d3Lines}
-          tailMeter="░░░░░░░░░░ 5%"
-          eventTotal={eventTotal}
-          boxClass="xl:h-0 xl:min-h-full"
-          bodyClass="h-[420px] xl:h-auto xl:min-h-0 xl:flex-1"
-        />
-        <div class="flex min-w-0 flex-col gap-4">
-          <div class="border border-edge bg-surface/60 p-4">
-            <TraceFlow />
-          </div>
-          <div data-node="bus" class="flex min-h-0 flex-1 flex-col overflow-hidden border border-edge bg-surface/60">
-            <div class="flex items-center justify-between border-b border-edge/70 px-4 py-2 font-mono text-xs text-dim">
-              <span>bus-events.jsonl — append-only</span>
-              <span><span data-ev-count>{eventTotal}</span> events</span>
-            </div>
-            <ol data-ticker class="h-[132px] overflow-y-auto px-4 py-2 font-mono text-[11px] leading-[1.9] text-dim [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {d3Events.map((e, i) => <li data-ev={i}>{e}</li>)}
-            </ol>
-          </div>
-        </div>
-      </div>
-      <div class="measure mt-6">
-        <p class="eyebrow">fenced off</p>
-        <ul class="mt-3 space-y-2.5">
-          <li class="flex items-start gap-3">
-            <Icon name="globe" class="size-4" />
-            <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span class="font-mono text-[13px] text-ink">web search, built in</span>
-              <span class="text-sm text-dim">hands it off to a helper walled off from the rest</span>
-            </span>
-          </li>
-          <li class="flex items-start gap-3">
-            <Icon name="box" class="size-4" />
-            <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span class="font-mono text-[13px] text-ink">each helper is boxed in</span>
-              <span class="text-sm text-dim">it starts clean, with only the tools its job needs</span>
-            </span>
-          </li>
-          <li class="flex items-start gap-3">
-            <Icon name="repeat" class="size-4" />
-            <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span class="font-mono text-[13px] text-ink">a checker re-does the work</span>
-              <span class="text-sm text-dim">it fetches the sources again from scratch</span>
-            </span>
-          </li>
-          <li class="flex items-start gap-3">
-            <Icon name="shield" class="size-4" />
-            <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span class="font-mono text-[13px] text-ink">the web is marked untrusted</span>
-              <span class="text-sm text-dim">it can't run commands or change files</span>
-            </span>
-          </li>
-          <li class="flex items-start gap-3">
-            <Icon name="check" class="size-4" />
-            <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span class="font-mono text-[13px] text-ink">safe by default</span>
-              <span class="text-sm text-dim">if it's unsure, it blocks the action</span>
-            </span>
-          </li>
-        </ul>
-        <p class="mt-5 font-mono text-xs">
-          <a
-            href="https://github.com/ahwurm/localharness/blob/main/SECURITY.md"
-            target="_blank"
-            rel="noopener"
-            class="text-accent/80 transition-colors hover:text-accent"
-            >SECURITY.md ↗</a
-          >
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Agents (#agents) — the roster in the box (v0.5.3: every default agent
-       quarantined-or-read-only; data-analyst + frontend-designer are opt-in
-       examples since the 2026-07-03 quality investigation) -->
-  <section id="agents" data-reveal>
-    <SectionBand icon="agent" title="Agents" />
-    <div class="container-site py-16 sm:py-20">
-      <div class="gap-10 xl:grid xl:grid-cols-[3fr_2fr] xl:min-h-[36rem]">
-        <div class="min-w-0 xl:h-0 xl:min-h-full xl:flex xl:flex-col">
-          <p class="mb-2 font-mono text-xs">
-            <span class="text-accent/80">fig. 04</span> <span class="text-ink">— “List the subagents that ship built in…”</span>
+          <p class="mt-5 font-mono text-[0.8125rem] font-[520] tracking-[0.08em] text-accent">Core tenets</p>
+          <ul class="mt-1.5 space-y-1.5">
+            <li class="flex items-start gap-3">
+              <Icon name="shield" class="mt-0.5 size-4" />
+              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span class="font-mono text-[13px] text-ink">privilege separation</span>
+                <span class="text-sm text-dim">agents that can take action are isolated from untrusted contexts</span>
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <Icon name="repeat" class="mt-0.5 size-4" />
+              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span class="font-mono text-[13px] text-ink">everything is an event</span>
+                <span class="text-sm text-dim">localharness ships an event bus as an append-only JSON file for transparency, debugging, and tinkering</span>
+              </span>
+            </li>
+          </ul>
+          <p class="mt-3 font-mono xl:mt-auto text-xs">
+            <a href={blob('docs/metaharness.md')} target="_blank" rel="noopener" class="text-dim transition-colors hover:text-accent">metaharness: how longer tasks get done <span class="text-accent">↗</span></a>
           </p>
-          <DemoPane
-            key="d4"
-            title="~/localharness — real session · fresh install"
-            lines={d4Lines}
-            tailMeter={agentsTailMeter}
-            boxClass="xl:flex-1 xl:min-h-0"
-            bodyClass="xl:flex-1 xl:min-h-0"
-            restAt="top"
-          />
+          <p class="font-mono text-xs">
+            <a href={blob('docs/data-residency.md')} target="_blank" rel="noopener" class="text-dim transition-colors hover:text-accent">data residency: where your data lives <span class="text-accent">↗</span></a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Getting Started (#demo-section > #demo-startup) — cold start to a working agent;
+       terminal + get-running journey; it follows Why localharness. */}
+  <section id="demo-section" data-reveal>
+    <SectionBand icon="prompt" title="Getting Started" />
+    <div id="demo-startup" class="container-site py-16 sm:py-20">
+      <div class="gap-10 xl:grid xl:grid-cols-[3fr_2fr] xl:min-h-[23rem]">
+        <div class="min-w-0 xl:flex xl:flex-col">
+          <TerminalPane title="fig. 02" fill class="xl:flex-1 xl:self-stretch" data={fig01 as any} />
         </div>
         <div class="mt-6 xl:mt-0">
-          <p class="eyebrow">the roster</p>
-          <ol class="mt-3 space-y-2.5">
-            <li class="flex items-start gap-3">
-              <span class="flex size-5 shrink-0 items-center justify-center border border-accent/50 bg-accent/10 font-mono text-[11px] font-semibold text-accent">1</span>
-              <Icon name="agent" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">a bench of specialists</span>
-                <span class="text-sm text-dim">the main agent calls them on its own — each with a clean slate</span>
-              </span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="flex size-5 shrink-0 items-center justify-center border border-accent/50 bg-accent/10 font-mono text-[11px] font-semibold text-accent">2</span>
-              <Icon name="book" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">the cruncher</span>
-                <span class="text-sm text-dim">reads text longer than the window in sections and returns a digest</span>
-              </span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="flex size-5 shrink-0 items-center justify-center border border-accent/50 bg-accent/10 font-mono text-[11px] font-semibold text-accent">3</span>
-              <Icon name="shield" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">each fenced to its job</span>
-                <span class="text-sm text-dim">only the tools its job needs — none can run commands or change files</span>
-              </span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="flex size-5 shrink-0 items-center justify-center border border-accent/50 bg-accent/10 font-mono text-[11px] font-semibold text-accent">4</span>
-              <Icon name="doc" class="size-4" />
-              <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="font-mono text-[13px] text-ink">yours is one YAML file</span>
-                <span class="text-sm text-dim">name, role, tools, budget — one command creates it for you</span>
-              </span>
-            </li>
+          {/* 3 STEPS */}
+          <p class="font-mono text-[0.8125rem] font-[520] tracking-[0.08em] text-accent">3 Steps</p>
+          <ol class="mt-1.5 space-y-1">
+            {steps.map((s) => (
+              <li class="flex items-start gap-3">
+                <Icon name={s.icon} class="mt-0.5 size-4" />
+                <span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span class="font-mono text-[13px] text-ink">{s.label}</span>
+                  <span class="text-sm text-dim">{s.text}</span>
+                </span>
+              </li>
+            ))}
           </ol>
-          <p class="mt-5 flex flex-wrap gap-x-8 gap-y-2 font-mono text-xs">
-            <a href="/architecture/#yaml" class="text-accent/80 transition-colors hover:text-accent">how agents are defined ↗</a>
-            <a href="/architecture/#security" class="text-accent/80 transition-colors hover:text-accent">how quarantine works ↗</a>
+
+          {/* LOCALHARNESS START — icon-led lockups, what start does */}
+          <p class="mt-5 font-mono text-[0.8125rem] font-[520] tracking-[0.08em] text-accent">localharness start</p>
+          <ul class="mt-1.5 space-y-1">
+            <li class="flex items-start gap-3">
+              <Icon name="wrench" class="mt-0.5 size-4" />
+              <span class="min-w-0 flex-1 text-sm text-ink">starts and manages the model inference server</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <Icon name="search" class="mt-0.5 size-4" />
+              <span class="min-w-0 flex-1 text-sm text-ink">autosenses hardware limits</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <Icon name="check" class="mt-0.5 size-4" />
+              <span class="min-w-0 flex-1 text-sm text-ink">tests tool use and basic capabilities</span>
+            </li>
+          </ul>
+          <p class="mt-3 font-mono text-xs">
+            <a href={refArch} target="_blank" rel="noopener" class="text-dim transition-colors hover:text-accent"
+              >reference architectures: models and inference stacks <span class="text-accent">↗</span></a
+            >
           </p>
+          <p class="font-mono text-xs">
+            <a href={AUTOSENSING_URL} class="text-dim transition-colors hover:text-accent">autosensing: how it reads your hardware <span class="text-accent">↗</span></a>
+          </p>
+
+          <p class="mt-2 flex items-center justify-center gap-3 font-mono text-xs text-dim">
+            <span aria-hidden="true" class="h-px w-8 bg-edge"></span>or<span aria-hidden="true" class="h-px w-8 bg-edge"></span>
+          </p>
+
+          {/* SETUP SKILL — a pointer prompt to the setup skill in the main repo */}
+          <div id="setup-skill" class="mt-1.5">
+            <p class="font-mono text-[0.8125rem] font-[520] tracking-[0.08em] text-accent">Use our setup skill</p>
+            <p class="mt-2 text-sm text-dim">
+              A skill for Claude Code, Codex or any coding agent.
+            </p>
+            <CodeBlock class="mt-2 [&_pre]:py-1.5 [&_pre]:pl-3 [&_pre]:pr-16 [&_pre]:text-[11px] [&_pre]:leading-snug" wrap code={skillPrompt} />
+          </div>
         </div>
       </div>
     </div>
   </section>
 
 
-  <!-- Customize (#customize) — replaced "Quality > Speed" (#demo-overwindow, now redirected
+  {/* Customize (#customize) — replaced "Quality > Speed" (#demo-overwindow, now redirected
        to /architecture/#over-window in Base.astro). The bundled plugins in code order from
-       src/data/plugins.ts, then the build-your-own receipts. -->
+       src/data/plugins.ts, then the build-your-own receipts. */}
   <section id="customize" data-reveal>
-    <SectionBand icon="layers" title="Customize and make it yours" />
+    <SectionBand icon="layers" title="Plugins" />
     <div class="container-site py-16 sm:py-20">
-      <p class="measure text-sm text-dim">
-        Core owns the loop, the tools, the config and the permissions; everything else is a plugin you can switch on or off.
+      <p class="font-mono text-[0.8125rem] font-[520] tracking-[0.08em] text-accent">Bundled plugins</p>
+      <p class="measure mt-1.5 text-sm text-dim">
+        Extend localharness with bundled plugins to suit your use case or desired experience
       </p>
-      <p class="eyebrow mt-8">the bundled plugins</p>
-      <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul data-carousel class="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
         {PLUGINS.map((p) => (
-          <li>
+          <li class="w-[78%] shrink-0 snap-start sm:w-auto sm:snap-align-none">
             <a href={p.href} class="group block h-full">
               <Card class="h-full p-4 transition-colors duration-200 group-hover:border-accent/50">
                 <Chip label={p.name} icon={p.icon} class="group-hover:text-accent" />
@@ -419,6 +263,55 @@ const jsonLd = [
           </li>
         ))}
       </ul>
+      <div data-carousel-dots class="mt-2 flex justify-center gap-2 sm:hidden" aria-hidden="true">
+        {PLUGINS.map(() => <span class="size-1.5 rounded-full bg-edge transition-colors duration-300 data-[on]:bg-accent" />)}
+      </div>
+      {/* phones: the plugin row runs on by itself and loops; a touch pauses it; the dots follow the scroll */}
+      <script is:inline>
+        (() => {
+          const list = document.querySelector('[data-carousel]');
+          const dots = [...document.querySelectorAll('[data-carousel-dots] > *')];
+          if (!list || !dots.length) return;
+          const n = list.children.length;
+          const row = () => getComputedStyle(list).display === 'flex';
+          // a second copy of the cards lets the row run past the last one; the jump back lands on an identical frame
+          list.append(
+            ...[...list.children].map((li) => {
+              const copy = li.cloneNode(true);
+              copy.setAttribute('aria-hidden', 'true');
+              copy.classList.add('sm:hidden');
+              copy.querySelectorAll('a').forEach((a) => (a.tabIndex = -1));
+              return copy;
+            })
+          );
+          const cards = [...list.children];
+          const left = (i) => cards[i].offsetLeft - cards[0].offsetLeft;
+          const index = () =>
+            cards.reduce((best, _, i) => (Math.abs(left(i) - list.scrollLeft) < Math.abs(left(best) - list.scrollLeft) ? i : best), 0);
+          const paint = () => dots.forEach((d, k) => d.toggleAttribute('data-on', k === index() % n));
+          let settled = 0;
+          list.addEventListener(
+            'scroll',
+            () => {
+              requestAnimationFrame(paint);
+              clearTimeout(settled);
+              settled = setTimeout(() => row() && index() >= n && list.scrollTo({ left: left(index() - n), behavior: 'instant' }), 140);
+            },
+            { passive: true }
+          );
+          paint();
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          let seen = false;
+          let quietUntil = 0;
+          ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach((e) =>
+            list.addEventListener(e, () => (quietUntil = Date.now() + 6000), { passive: true })
+          );
+          new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.6 }).observe(list);
+          setInterval(() => {
+            if (seen && row() && Date.now() >= quietUntil) list.scrollTo({ left: left(index() + 1), behavior: 'smooth' });
+          }, 3500);
+        })();
+      </script>
       <p class="eyebrow mt-12">build your own</p>
       <p class="measure mt-3 text-sm text-dim">
         A plugin is a manifest plus a lifecycle, and the harness is yours to shape.

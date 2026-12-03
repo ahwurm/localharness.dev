@@ -10,7 +10,7 @@ export default defineConfig({
       filter: (page) => !/\/(404|github|docs|plugins\/web)\/?$/.test(new URL(page).pathname),
     }),
   ],
-  vite: { plugins: [tailwindcss()] },
+  vite: { plugins: [tailwindcss()], server: { watch: { ignored: ['**/.planning/**'] } } },
   redirects: {
     '/github': 'https://github.com/ahwurm/localharness',
     '/localshift/github': 'https://github.com/ahwurm/localshift',

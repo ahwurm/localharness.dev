@@ -8,15 +8,16 @@ interface Props {
   description: string;
   ogImage?: string;
   jsonLd?: object | object[];
+  snap?: boolean;
 }
-const { title, description, ogImage = '/og/localharness.png', jsonLd } = Astro.props;
+const { title, description, ogImage = '/og/localharness.png', jsonLd, snap = false } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImageAbs = new URL(ogImage, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class:list={[snap && 'snap-slides']}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -91,6 +92,31 @@ const ogImageAbs = new URL(ogImage, Astro.site);
       <slot />
     </main>
     <Footer />
+    {
+      /* Firefox rests a key scroll on a whole pixel; a snap point a fraction of a pixel ahead then
+         re-captures every press. A press that did not move the page is carried past the snap point. */
+      snap && (
+        <script is:inline>
+          (() => {
+            const dirs = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };
+            let pending = 0;
+            addEventListener('keydown', (e) => {
+              const dir = e.key === ' ' ? (e.shiftKey ? -1 : 1) : dirs[e.key];
+              if (!dir || pending || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+              if (e.target.closest?.('input, textarea, select, button, summary, [contenteditable], [data-screen], [data-ticker]')) return;
+              const y = scrollY;
+              pending = setTimeout(() => {
+                pending = 0;
+                const max = document.documentElement.scrollHeight - innerHeight;
+                if (Math.abs(scrollY - y) > 1 || (dir > 0 ? y >= max - 1 : y <= 1)) return;
+                const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+                scrollBy({ top: dir * innerHeight * 0.6, behavior: smooth ? 'smooth' : 'auto' });
+              }, 400);
+            });
+          })();
+        </script>
+      )
+    }
     <script is:inline>
       // Scroll reveal — additive only: without JS or with reduced motion, nothing is ever hidden.
       (() => {

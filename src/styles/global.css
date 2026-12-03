@@ -17,7 +17,7 @@
   --color-amber: oklch(82% 0.15 85);
 
   /* LH-ARCH drawing-plate group hues (architecture plates ONLY — the rest of the
-     site stays single-accent green; emulates Alex's plate-full.png group semantics) */
+     site stays single-accent green; emulates the owner's plate-full.png group semantics) */
   --color-mem: oklch(80% 0.12 210);
   --color-infra: oklch(78% 0.1 245);
   --color-tool: oklch(78% 0.12 295);
@@ -187,4 +187,229 @@
    does not affect programmatic scrollTop, e.g. the demo replay) */
 [id] {
   scroll-margin-top: 4.5rem;
+}
+
+/* slide scrolling (Base `snap` prop): each top-level section fills the screen and snaps under the
+   57px sticky header (scaled with the slides); a taller section stays freely scrollable; the last
+   slide leaves room for the 101px footer so both share the final screen */
+@media (min-width: 1280px) and (min-height: 720px) {
+  html.snap-slides {
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: calc(57px * var(--slide-zoom, 1));
+  }
+  html.snap-slides main > section {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 57px * var(--slide-zoom, 1));
+    scroll-margin-top: 0;
+    scroll-snap-align: start;
+  }
+  html.snap-slides main > section:last-child {
+    min-height: calc(100dvh - 158px * var(--slide-zoom, 1));
+  }
+  html.snap-slides main > section > :last-child {
+    margin-block: auto;
+    padding-block: 2rem;
+  }
+  html.snap-slides :is(#demo-research, #why-local) > :last-child {
+    padding-block: 1rem;
+  }
+  /* on a slide the ribbon is a plain header, left-aligned above its content; phones keep the ribbon */
+  html.snap-slides main > section > [data-section-band] {
+    border: 0;
+    background: none;
+  }
+  /* thirds: one part of the slide's spare height above the header, two parts below the content */
+  html.snap-slides main > section:has(> [data-section-band])::before {
+    content: '';
+    flex: 1 1 0;
+  }
+  html.snap-slides main > section:has(> [data-section-band])::after {
+    content: '';
+    flex: 2 1 0;
+  }
+  html.snap-slides main > section > [data-section-band] > div {
+    padding-block: 0 1.75rem;
+  }
+  html.snap-slides main > section > [data-section-band] h2 {
+    font-size: 2.25rem;
+  }
+  html.snap-slides main > section > [data-section-band] ~ :last-child {
+    margin-block: 0;
+  }
+  html.snap-slides body > footer {
+    scroll-snap-align: end;
+  }
+  /* slides scale like a deck canvas: base 1280x720 at zoom 1. Excluded until they fit a slide: */
+  html.snap-slides main > section:not(#demo-research, #agents) > *,
+  html.snap-slides body > :is(header, footer) {
+    zoom: var(--slide-zoom, 1);
+  }
+}
+
+/* steps: the 1200px container, and the 57px nav plus the tallest slide (648px at zoom 1), must fit,
+   with 15px for a scrollbar; factors are multiples of 1/6 so fig. 01's 6px wordmark cells stay whole
+   (4/3 is skipped: it seams the input box's border at device scale 2) */
+@media (min-width: 1415px) and (min-height: 823px) {
+  html.snap-slides {
+    --slide-zoom: calc(7 / 6);
+  }
+}
+@media (min-width: 1815px) and (min-height: 1058px) {
+  html.snap-slides {
+    --slide-zoom: 1.5;
+  }
+}
+@media (min-width: 2415px) and (min-height: 1410px) {
+  html.snap-slides {
+    --slide-zoom: 2;
+  }
+}
+
+/* a snapped section moves its children, not itself: Chrome does not re-snap after a transform,
+   so a section still rising when it snaps would settle 12px under the header */
+@media (prefers-reduced-motion: no-preference) {
+  html.snap-slides main > section.reveal-init {
+    transform: none;
+  }
+  html.snap-slides main > section.reveal-init > * {
+    transform: translateY(12px);
+    transition: transform 0.7s var(--ease-reveal);
+  }
+  html.snap-slides main > section.reveal-in > * {
+    transform: none;
+  }
+}
+
+/* the demo holds still under the header while its section's text scrolls past (two-column layout) */
+@media (min-width: 1280px) {
+  html.snap-slides :is(#why-local, #demo-research, #agents) [data-term-pane] {
+    position: sticky;
+    top: calc(57px * var(--slide-zoom, 1) + 1rem);
+  }
+  html.snap-slides #why-local [data-term-pane] {
+    top: calc(57px + 1rem);
+  }
+}
+
+/* fig. 02 keeps its final height while the replay builds up */
+#why-local [data-term-pane] .tp-screen {
+  min-height: calc(var(--view-rows) * var(--lh));
+}
+
+/* phones and tablets: a section pairing a figure with text is two pages (ribbon + figure, then text);
+   each page fills the screen under the 57px nav and centres its content (72px, 80px from sm = the ribbon) */
+@media not ((min-width: 1280px) and (min-height: 720px)) {
+  html.snap-slides {
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: 57px;
+  }
+  html.snap-slides main > section {
+    scroll-margin-top: 0;
+    scroll-snap-align: start;
+  }
+  html.snap-slides body > footer {
+    scroll-snap-align: end;
+  }
+  /* the bottom of the page is one stop, not two: the footer's end here, the last page's end on phones */
+  html.snap-slides main > section:last-child {
+    scroll-snap-align: none;
+  }
+  html.snap-slides main > section:not(#why-local, #demo-research, #agents) {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 57px);
+  }
+  html.snap-slides main > section:not(#why-local, #demo-research, #agents) > :last-child {
+    margin-block: auto;
+  }
+  html.snap-slides main > section:not(#why-local, #demo-research, #agents):last-child {
+    min-height: calc(100svh - 158px);
+  }
+  html.snap-slides :is(#why-local, #demo-research, #agents) > :last-child {
+    padding-block: 0;
+  }
+  html.snap-slides :is(#why-local, #agents) > :last-child > div > *,
+  html.snap-slides #demo-research .measure {
+    display: grid;
+    align-content: center;
+    margin-top: 0;
+    min-height: calc(100svh - 57px);
+  }
+  /* Why localharness reads text first: the text shares its page with the ribbon, the figure fills the next */
+  html.snap-slides #why-local > :last-child > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  html.snap-slides #why-local > :last-child > div > :last-child {
+    order: -1;
+    min-height: calc(100svh - 57px - 72px);
+  }
+  /* the ribbon stays up for both of the section's pages, so each page is the screen less the nav and the ribbon */
+  html.snap-slides #why-local > [data-section-band] {
+    position: sticky;
+    top: 57px;
+    z-index: 5;
+    background: color-mix(in oklab, var(--color-surface) 40%, var(--color-bg));
+  }
+  html.snap-slides #why-local > :last-child > div > :first-child {
+    min-height: calc(100svh - 57px - 72px);
+    scroll-margin-top: 72px;
+    scroll-snap-align: start;
+  }
+  /* a finger on the pane scrolls the page: the pane has nothing of its own to scroll here */
+  html.snap-slides [data-term-pane] {
+    touch-action: pan-y;
+  }
+  html.snap-slides [data-term-pane] :is(.tp-wrap, .tp-screen) {
+    overflow: hidden;
+  }
+  /* Getting Started is its text alone (the hidden pane never intersects, so its replay never starts) */
+  html.snap-slides #demo-section > :last-child > div > :first-child {
+    display: none;
+  }
+  html.snap-slides #demo-section > :last-child {
+    padding-block: 1rem;
+  }
+  html.snap-slides #demo-section > :last-child > div > :last-child {
+    margin-top: 0;
+  }
+  /* Demo's figure is two pages too: ribbon + caption + terminal, then the trace and bus events */
+  html.snap-slides #demo-research-scope {
+    grid-template-rows: minmax(calc(100svh - 57px - 7rem), auto) auto;
+    gap: 0;
+  }
+  html.snap-slides #demo-research-scope > :first-child {
+    align-self: center;
+  }
+  html.snap-slides #demo-research-scope > :last-child {
+    justify-content: center;
+    min-height: calc(100svh - 57px);
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 640px) and (not ((min-width: 1280px) and (min-height: 720px))) {
+  html.snap-slides #why-local > :last-child > div > * {
+    min-height: calc(100svh - 57px - 80px);
+  }
+  html.snap-slides #why-local > :last-child > div > :first-child {
+    scroll-margin-top: 80px;
+  }
+  html.snap-slides #demo-research-scope {
+    grid-template-rows: minmax(calc(100svh - 57px - 6.5rem), auto) auto;
+  }
+}
+
+/* phones: no footer, so the last page is a full screen */
+@media (max-width: 639px) {
+  body > footer {
+    display: none;
+  }
+  html.snap-slides main > section:not(#why-local, #demo-research, #agents):last-child {
+    min-height: calc(100svh - 57px);
+  }
+  html.snap-slides main > section:last-child {
+    scroll-snap-align: end;
+  }
 }

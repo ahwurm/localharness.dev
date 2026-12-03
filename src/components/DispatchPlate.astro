@@ -5,10 +5,10 @@
 // the artifact folder outbound files come from, `start --channel`, and the config layers with the
 // three machine-level fields. Hairline. Middle, what the PLUGIN owns: nearer core the platform-neutral
 // side (DispatchChannel, the reaction asks, attachments, DispatchPlugin), nearer Discord the platform
-// side (DiscordAdapter, the planned adapters, the env fallback that ends at 0.17.0 — amber). Right,
+// side (DiscordAdapter, the planned adapters). Right,
 // OUTSIDE: Discord. Badges ①–⑤ = one message: in from an allowlisted user → a turn → the reply back
 // → the gate's ask in the chat → a picture posted as a file. Two lanes as on PLATE MOBILE.
-// Sources (localharness main @ 582b69c, v0.16.0): dispatch/{plugin,config,channel}.py and
+// Sources (localharness v0.16.0): dispatch/{plugin,config,channel}.py and
 // adapters/discord.py docstrings, README.md "Plugins", dispatch/plugin.py "The bundled
 // plugins" + "Lifecycle and containment", SECURITY.md "`localharness mobile`" (dispatch bullets) +
 // "Machine-level-only settings", README "Answering a permission prompt in Discord", CHANGELOG 0.16.0
@@ -38,13 +38,12 @@ const nodes: N[] = [
   [28, 502, 296, 'core', 'config layers', 'config/loader.py', [['key', 'dispatch.discord.token · allow · channels'], ['lock', 'machine-level only: a project’s value is dropped', 1], ['check', 'ack: any layer · the token shown as **********']]],
   // PLUGIN — platform-neutral side
   [388, 114, 240, 'plug', 'DispatchChannel', 'dispatch/channel.py · platform-neutral', [['key', 'allow list: users · optionally channels', 1], ['check', 'ack at dequeue ·\nreplies chunked to 2000'], ['layers', 'tool calls and results stay silent']], true],
-  [388, 232, 240, 'plug', 'asks, by reaction', 'dispatch/channel.py', [['chat', 'allow once · always · no, this once'], ['repeat', 'pending: run it · skip it · /approve N'], ['shield', 'only a user on the allow list can answer', 1]]],
-  [388, 326, 240, 'plug', 'attachments', 'dispatch/channel.py', [['image', 'out: a tool’s artifact,\nposted as a file'], ['doc', 'in: name · size · type — metadata only'], ['shield', 'an upload is never passed to the model', 1]]],
+  [388, 232, 240, 'plug', 'asks, by reaction', 'dispatch/channel.py', [['chat', 'once · always (two taps) · no, this once'], ['repeat', 'pending: run it · skip it · /approve N'], ['shield', 'only a user on the allow list can answer', 1]]],
+  [388, 326, 240, 'plug', 'attachments', 'dispatch/channel.py', [['image', 'out: a tool’s artifact,\nposted as a file'], ['doc', 'in: a picture goes to the model'], ['shield', 'any other file never reaches the model', 1]]],
   [388, 430, 240, 'plug', 'DispatchPlugin', 'dispatch/plugin.py · channels ("discord",)', [['plug', 'make_channel: its validated settings'], ['box', 'adds no tool and no command'], ['cloud-off', 'opens no network at start']]],
   [388, 522, 240, 'plug', 'doctor()', 'dispatch/plugin.py', [['search', 'never logs in, never the token']]],
   // PLUGIN — platform side
-  [664, 114, 236, 'plug', 'DiscordAdapter', 'dispatch/adapters/discord.py', [['plug', 'the only module that imports discord', 1], ['chat', 'send · reply · react · send_file'], ['layers', 'one ChatAdapter per platform']]],
-  [664, 420, 236, 'warn', 'env fallback', 'dispatch/config.py · env_fallback', [['key', 'LOCALHARNESS_DISCORD_*, then\nDISCORD_BOT_TOKEN, then a legacy .env'], ['check', 'fills only a field left at its default'], ['clock', 'warns each time · deleted at 0.17.0', 1]], true],
+  [664, 114, 236, 'plug', 'DiscordAdapter', 'dispatch/adapters/discord.py', [['plug', 'the only module that imports discord', 1], ['chat', 'send · reply · react · edit · send_file'], ['layers', 'one ChatAdapter per platform']]],
   // OUTSIDE — Discord
   [944, 114, 188, 'out', 'Discord', null, [['key', 'your bot · its token'], ['check', 'Message Content intent on'], ['issue', 'tested offline only —\nnot yet on a live server', 2]], true],
   [944, 208, 188, 'out', 'the allow list', null, [['chat', 'users on the allow list'], ['layers', 'channels — empty = any\nthe bot can see']]],
@@ -57,7 +56,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
 
 <figure
   role="img"
-  aria-label="Plate dispatch: the dispatch plugin — Discord as a channel, its settings on the machine — one message numbered one to five. On the core side: the event bus, which takes each message as a user message from the discord channel and which a channel reads in full, tool results included, while every session tool has passed the capability floor and dispatch adds none; the permission gate, which in auto mode posts a blacklisted call as a pending decision, and in guarded and trusted modes asks a blocking question that is denied once permissions.ask.timeout_s passes, an always answer being written to grants.yaml and held in the terminal too; the artifact folder, the only place an outbound file is read from, one regular file, no symlink, an image type; start --channel discord, which takes core channels and bundled channel plugins only and is refused, saying how to turn it on, while dispatch is off; and the config layers, where dispatch.discord.token, allow and channels are machine-level only and a project's value is dropped, the token is shown masked, and start refuses with no token or an empty allow list. Across the plugin boundary the dispatch plugin owns, on the platform-neutral side, the dispatch channel — the allow list of user ids and optionally channels, the acknowledgement reaction, replies chunked to two thousand characters, tool activity kept silent; permission asks posted to the chat with reactions as the options, answerable only by a user on the allow list; attachments, where a tool's artifact is posted as a file and an upload is kept as name, size and type only and never passed to the model; and the plugin class, which hands the channel its validated settings and adds no tool, no command and no network at start, and whose doctor check never logs in or prints the token. On the platform side: the Discord adapter, the only module that imports the discord library; and, in amber, the environment fallback — the old LOCALHARNESS_DISCORD variables, DISCORD_BOT_TOKEN and a legacy env file — which fills only a field left at its default, warns each time, and is deleted at version 0.17.0. Planned: Slack, webhook and file adapters on the same pattern, a second platform needing its own settings section. Outside: Discord — your bot and its token with the Message Content intent on, the users on the allow list, and the channels it listens in; tested offline only, not yet against a live server. One: an allowlisted message arrives. Two: it becomes a turn. Three: the reply is posted back. Four: the gate's question goes out to the chat. Five: a picture a tool made is posted as a file."
+  aria-label="Plate dispatch: the dispatch plugin — Discord as a channel, its settings on the machine — one message numbered one to five. On the core side: the event bus, which takes each message as a user message from the discord channel and which a channel reads in full, tool results included, while every session tool has passed the capability floor and dispatch adds none; the permission gate, which in auto mode posts a blacklisted call as a pending decision, and in guarded and trusted modes asks a blocking question that is denied once permissions.ask.timeout_s passes, an always answer being written to grants.yaml and held in the terminal too; the artifact folder, the only place an outbound file is read from, one regular file, no symlink, an image type; start --channel discord, which takes core channels and bundled channel plugins only and is refused, saying how to turn it on, while dispatch is off; and the config layers, where dispatch.discord.token, allow and channels are machine-level only and a project's value is dropped, the token is shown masked, and start refuses with no token or an empty allow list. Across the plugin boundary the dispatch plugin owns, on the platform-neutral side, the dispatch channel — the allow list of user ids and optionally channels, the acknowledgement reaction, replies chunked to two thousand characters, tool activity kept silent; permission asks posted to the chat with reactions as the options, an always taking a second tap, answerable only by a user on the allow list; attachments, where a tool's artifact is posted as a file and a picture you attach goes to the model and any other file never reaches it; and the plugin class, which hands the channel its validated settings and adds no tool, no command and no network at start, and whose doctor check never logs in or prints the token. On the platform side: the Discord adapter, the only module that imports the discord library. Planned: Slack, webhook and file adapters on the same pattern, a second platform needing its own settings section. Outside: Discord — your bot and its token with the Message Content intent on, the users on the allow list, and the channels it listens in; tested offline only, not yet against a live server. One: an allowlisted message arrives. Two: it becomes a turn. Three: the reply is posted back. Four: the gate's question goes out to the chat. Five: a picture a tool made is posted as a file."
 >
   <div class="hidden w-full lg:block" aria-hidden="true">
     <svg viewBox="0 0 1160 652" class="w-full">
@@ -82,12 +81,12 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
         </pattern>
       </defs>
 
-      <!-- ===== header ===== -->
+      {/* ===== header ===== */}
       <rect x="16" y="18" width="20" height="20" class="fill-infra"></rect>
       <text x="26" y="33" text-anchor="middle" class="fill-accent-ink font-mono text-[12px] font-semibold">D</text>
       <text x="46" y="34" class="fill-ink font-sans text-[15px] font-semibold">The dispatch plugin — Discord as a channel, settings on the machine</text>
       <text x="1144" y="16" text-anchor="end" class="fill-dim font-mono text-[8px]">LH-ARCH-001 · PLATE DISPATCH · SHEET 1 OF 1</text>
-      <text x="1144" y="27" text-anchor="end" class="fill-dim font-mono text-[8px]">REV 582b69c · v0.16.0 · 2026-10-02</text>
+      <text x="1144" y="27" text-anchor="end" class="fill-dim font-mono text-[8px]">REV a2706b2 · v0.28.2 · 2026-11-17</text>
       <text x="1144" y="38" text-anchor="end" class="fill-dim font-mono text-[8px]">kind "channel" · off by default · requires_extra "dispatch"</text>
       <text x="1144" y="63" text-anchor="end" class="fill-dim font-mono text-[9px]">what core provides · the plugin boundary · what the plugin owns · Discord</text>
 
@@ -97,32 +96,32 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       <rect x="114" y="53" width="10" height="10" class="fill-infra/20 stroke-infra"></rect>
       <text x="128" y="62" class="fill-dim font-mono text-[8px]">DISPATCH PLUGIN</text>
       <rect x="216" y="53" width="10" height="10" class="fill-amber/20 stroke-amber"></rect>
-      <text x="230" y="62" class="fill-dim font-mono text-[8px]">DEPRECATED · LIMIT</text>
-      <rect x="326" y="53" width="10" height="10" class="fill-[oklch(78%_0.11_340)]/20 stroke-[oklch(78%_0.11_340)]"></rect>
-      <text x="340" y="62" class="fill-dim font-mono text-[8px]">OUTSIDE · DISCORD</text>
+      <text x="230" y="62" class="fill-dim font-mono text-[8px]">LIMIT</text>
+      <rect x="272" y="53" width="10" height="10" class="fill-[oklch(78%_0.11_340)]/20 stroke-[oklch(78%_0.11_340)]"></rect>
+      <text x="286" y="62" class="fill-dim font-mono text-[8px]">OUTSIDE · DISCORD</text>
 
       <line x1="16" y1="76" x2="1144" y2="76" class="stroke-edge" stroke-width="1"></line>
 
-      <!-- ===== zones (lowest step: 3.5% tint) ===== -->
+      {/* ===== zones (lowest step: 3.5% tint) ===== */}
       <rect x="16" y="92" width="320" height="502" class="fill-accent/[0.035] stroke-accent/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="376" y="92" width="536" height="502" class="fill-infra/[0.035] stroke-infra/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="932" y="92" width="212" height="502" class="fill-[oklch(78%_0.11_340)]/[0.035] stroke-[oklch(78%_0.11_340)]/45" stroke-width="1" stroke-dasharray="5 5"></rect>
 
-      <!-- ===== edges (drawn first; each in the hue of the side it leaves) ===== -->
-      <!-- call lane y140: Discord → adapter → channel → bus -->
+      {/* ===== edges (drawn first; each in the hue of the side it leaves) ===== */}
+      {/* call lane y140: Discord → adapter → channel → bus */}
       <line x1="944" y1="140" x2="901" y2="140" class="stroke-[oklch(78%_0.11_340)]" stroke-width="1.4" marker-end="url(#pd-ext)"></line>
       <g class="fill-none stroke-infra" stroke-width="1.4">
         <line x1="664" y1="140" x2="629" y2="140" marker-end="url(#pd-infra)"></line>
         <line x1="388" y1="140" x2="325" y2="140" marker-end="url(#pd-infra)"></line>
-        <!-- ⑤ a picture, posted as a file: attachments → adapter.send_file -->
+        {/* ⑤ a picture, posted as a file: attachments → adapter.send_file */}
         <path d="M628,358 L646,358 L646,180 L663,180" marker-end="url(#pd-infra)"></path>
       </g>
-      <!-- ④ the gate's ask -->
+      {/* ④ the gate's ask */}
       <line x1="324" y1="252" x2="387" y2="252" class="stroke-accent" stroke-width="1.4" marker-end="url(#pd-solid)"></line>
-      <!-- returns · reads (dashed, in the leaving side's hue) -->
+      {/* returns · reads (dashed, in the leaving side's hue) */}
       <g class="fill-none stroke-accent/60" stroke-width="1.2" stroke-dasharray="4 4">
         <line x1="324" y1="168" x2="387" y2="168" marker-end="url(#pd-solid)"></line>
-        <!-- reads: the artifact folder; start builds the channel; settings -->
+        {/* reads: the artifact folder; start builds the channel; settings */}
         <line x1="324" y1="358" x2="387" y2="358" marker-end="url(#pd-solid)"></line>
         <line x1="324" y1="444" x2="387" y2="444" marker-end="url(#pd-solid)"></line>
         <path d="M324,532 L366,532 L366,480 L387,480" marker-end="url(#pd-solid)"></path>
@@ -130,16 +129,14 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       <g class="fill-none stroke-infra/60" stroke-width="1.2" stroke-dasharray="4 4">
         <line x1="628" y1="168" x2="663" y2="168" marker-end="url(#pd-infra)"></line>
         <line x1="900" y1="168" x2="943" y2="168" marker-end="url(#pd-infra)"></line>
-        <!-- the ask is posted through the channel -->
+        {/* the ask is posted through the channel */}
         <line x1="508" y1="232" x2="508" y2="203" marker-end="url(#pd-infra)"></line>
       </g>
-      <!-- env fallback fills unset fields -->
-      <line x1="664" y1="470" x2="629" y2="470" class="fill-none stroke-amber/70" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#pd-amber)"></line>
 
       <text x="516" y="213" class="fill-dim font-mono text-[8.5px]">posted ·</text>
       <text x="516" y="224" class="fill-dim font-mono text-[8.5px]">answered by reaction</text>
 
-      <!-- ===== zone tabs ===== -->
+      {/* ===== zone tabs ===== */}
       <rect x="28" y="85" width="36" height="14" class="fill-bg stroke-accent" stroke-width="1"></rect>
       <text x="46" y="95" text-anchor="middle" class="fill-accent font-mono text-[8px] tracking-[0.08em]">CORE</text>
       <line x1="356" y1="92" x2="356" y2="594" class="stroke-ink/70" stroke-width="1"></line>
@@ -149,7 +146,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       <rect x="944" y="85" width="56" height="14" class="fill-bg stroke-[oklch(78%_0.11_340)]" stroke-width="1"></rect>
       <text x="972" y="95" text-anchor="middle" class="fill-[oklch(78%_0.11_340)] font-mono text-[8px] tracking-[0.08em]">OUTSIDE</text>
 
-      <!-- ===== nodes: title · source file · ≤3 icon clauses ===== -->
+      {/* ===== nodes: title · source file · ≤3 icon clauses ===== */}
       {[...nodes, planned].map((n) => {
         const [x, y, w, tone, title, src, cs, lead] = n;
         const isPlanned = n === planned;
@@ -187,7 +184,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
         );
       })}
 
-      <!-- ===== badges (accent) ===== -->
+      {/* ===== badges (accent) ===== */}
       <g>
         <circle cx="922" cy="140" r="7" class="fill-accent"></circle>
         <text x="922" y="143" text-anchor="middle" class="fill-accent-ink font-mono text-[9px] font-semibold">1</text>
@@ -201,7 +198,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
         <text x="646" y="273" text-anchor="middle" class="fill-accent-ink font-mono text-[9px] font-semibold">5</text>
       </g>
 
-      <!-- ===== KEY ===== -->
+      {/* ===== KEY ===== */}
       <text x="16" y="618" class="fill-dim font-mono text-[8.5px]">KEY</text>
       <line x1="44" y1="615" x2="64" y2="615" class="stroke-accent" stroke-width="1.4" marker-end="url(#pd-solid)"></line>
       <text x="70" y="618" class="fill-dim font-mono text-[8.5px]">one message · hue = the side it leaves</text>
@@ -209,14 +206,12 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       <text x="316" y="618" class="fill-dim font-mono text-[8.5px]">returns · reads · settings</text>
       <rect x="462" y="611" width="8" height="8" class="fill-none stroke-ink" stroke-width="1.2"></rect>
       <text x="474" y="618" class="fill-dim font-mono text-[8.5px]">shipped</text>
-      <rect x="522" y="611" width="8" height="8" class="fill-none stroke-amber" stroke-width="1.2"></rect>
-      <text x="534" y="618" class="fill-dim font-mono text-[8.5px]">shipped, deprecated</text>
-      <rect x="642" y="611" width="8" height="8" class="stroke-dim" fill="url(#pd-hatch)" stroke-width="1"></rect>
-      <text x="654" y="618" class="fill-dim font-mono text-[8.5px]">landing</text>
-      <rect x="702" y="611" width="8" height="8" class="fill-none stroke-dim" stroke-width="1" stroke-dasharray="2 2"></rect>
-      <text x="714" y="618" class="fill-dim font-mono text-[8.5px]">planned</text>
+      <rect x="522" y="611" width="8" height="8" class="stroke-dim" fill="url(#pd-hatch)" stroke-width="1"></rect>
+      <text x="534" y="618" class="fill-dim font-mono text-[8.5px]">landing</text>
+      <rect x="584" y="611" width="8" height="8" class="fill-none stroke-dim" stroke-width="1" stroke-dasharray="2 2"></rect>
+      <text x="596" y="618" class="fill-dim font-mono text-[8.5px]">planned</text>
       <text x="1144" y="618" text-anchor="end" class="fill-dim font-mono text-[8.5px]">one settings section, dispatch.discord.*, feeds every adapter today</text>
-      <text x="1144" y="634" text-anchor="end" class="fill-dim font-mono text-[8.5px]">shipped — every solid box, on main @ 582b69c · dashed = planned</text>
+      <text x="1144" y="634" text-anchor="end" class="fill-dim font-mono text-[8.5px]">shipped — every solid box, on main @ a2706b2 · dashed = planned</text>
     </svg>
   </div>
 
@@ -227,9 +222,8 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       { n: 2, icon: 'repeat', title: 'a turn', text: 'a UserMessage from channel "discord" · an ack reaction' },
       { n: 3, icon: 'reply', title: 'the reply is posted back', text: 'chunked to 2000 · tool calls and results stay silent' },
       { n: 4, icon: 'shield', title: 'the gate asks in the chat', text: 'options as reactions — only the allow list can answer' },
-      { n: 5, icon: 'image', title: 'a picture, posted as a file', text: 'read only from core’s artifact folder · uploads stay metadata' },
+      { n: 5, icon: 'image', title: 'a picture, posted as a file', text: 'read only from core’s artifact folder · an attached picture goes to the model' },
       { kind: 'loop', icon: 'key', title: 'machine-level settings', text: 'dispatch.discord.token · allow · channels — a project cannot set them' },
-      { kind: 'blocked', icon: 'clock', title: 'env fallback ends at 0.17.0', text: 'the old variables fill only an unset field, and warn' },
       { kind: 'blocked', icon: 'issue', title: 'not yet on a live server', text: 'tested offline against a stand-in for the Discord library' },
       { kind: 'note', text: 'planned: Slack, webhook and file adapters on the same pattern — a second platform needs its own settings section.' },
     ]}

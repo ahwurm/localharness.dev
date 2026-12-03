@@ -1,6 +1,6 @@
 ---
 // PLATE M — the memory plugin behind the slot (fig. 01 of /plugins/memory/).
-// Rebuilt 2026-10-02 against localharness main @ 98682e4. The v0.9.0 drawing (write gates,
+// Rebuilt 2026-10-02 against localharness main. The v0.9.0 drawing (write gates,
 // predictive gate, chapter-writer, visibility line) described modules deleted in the
 // resonance rebuild (spec 05 banner) and is retired. Left: what CORE owns and calls — the
 // loop asks the memory slot each turn inside a ContextBudget; the registry, slash table, CLI
@@ -34,13 +34,13 @@ import FlowLedger from './FlowLedger.astro';
         </pattern>
       </defs>
 
-      <!-- ===== header ===== -->
+      {/* ===== header ===== */}
       <rect x="16" y="18" width="20" height="20" class="fill-mem"></rect>
       <text x="26" y="33" text-anchor="middle" class="fill-accent-ink font-mono text-[12px] font-semibold">M</text>
       <text x="46" y="34" class="fill-ink font-sans text-[15px] font-semibold">The memory plugin — behind the slot</text>
 
       <text x="1144" y="16" text-anchor="end" class="fill-dim font-mono text-[8px]">LH-ARCH-001 · PLATE M · SHEET 1 OF 2</text>
-      <text x="1144" y="27" text-anchor="end" class="fill-dim font-mono text-[8px]">REV 582b69c · v0.16.0 · 2026-10-02</text>
+      <text x="1144" y="27" text-anchor="end" class="fill-dim font-mono text-[8px]">REV a2706b2 · v0.28.2 · 2026-11-17</text>
       <text x="1144" y="38" text-anchor="end" class="fill-dim font-mono text-[8px]">kind "memory" · enabled_by_default</text>
       <text x="1144" y="63" text-anchor="end" class="fill-dim font-mono text-[9px]">what core calls · the slot · what the plugin owns</text>
 
@@ -52,22 +52,22 @@ import FlowLedger from './FlowLedger.astro';
 
       <line x1="16" y1="76" x2="1144" y2="76" class="stroke-edge" stroke-width="1"></line>
 
-      <!-- ===== edges (drawn first) ===== -->
+      {/* ===== edges (drawn first) ===== */}
       <g class="fill-none stroke-accent" stroke-width="1.4">
-        <!-- ① loop asks the slot -->
+        {/* ① loop asks the slot */}
         <line x1="186" y1="166" x2="186" y2="183" marker-end="url(#p2-solid)"></line>
-        <!-- ② contained call across the slot boundary -->
+        {/* ② contained call across the slot boundary */}
         <path d="M356,212 L386,212 L386,150 L410,150" marker-end="url(#p2-solid)"></path>
-        <!-- ⑤ the model calls a memory tool: registry → memory tools -->
+        {/* ⑤ the model calls a memory tool: registry → memory tools */}
         <path d="M180,342 L186,342 L186,368 L362,368 L362,104 L954,104 L954,116" marker-end="url(#p2-solid)"></path>
       </g>
-      <!-- ③ load within budget: plugin → store -->
+      {/* ③ load within budget: plugin → store */}
       <line x1="588" y1="182" x2="588" y2="195" class="fill-none stroke-mem" stroke-width="1.4" marker-end="url(#p2-mem)"></line>
-      <!-- ④ sections back to the loop (return) -->
+      {/* ④ sections back to the loop (return) */}
       <path d="M410,132 L398,132 L398,140 L346,140" class="fill-none stroke-dim" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#p2-dash)"></path>
-      <!-- dreaming ↔ store -->
+      {/* dreaming ↔ store */}
       <line x1="588" y1="296" x2="588" y2="275" class="fill-none stroke-mem/60" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#p2-dash)"></line>
-      <!-- browse: phone + /memory → StoreBrowse (dashed, read-through) -->
+      {/* browse: phone + /memory → StoreBrowse (dashed, read-through) */}
       <path d="M344,394 L370,394 L370,433 L768,433 L768,228 L774,228" class="fill-none stroke-dim" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#p2-dash)"></path>
 
       <text x="194" y="179" class="fill-dim font-mono text-[8.5px]">each turn</text>
@@ -75,7 +75,7 @@ import FlowLedger from './FlowLedger.astro';
       <text x="596" y="290" class="fill-dim font-mono text-[8.5px]">idle</text>
       <text x="660" y="100" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">the model calls a tool</text>
 
-      <!-- ===== CORE ===== -->
+      {/* ===== CORE ===== */}
       <rect x="16" y="92" width="340" height="420" class="fill-none stroke-accent/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="28" y="85" width="36" height="14" class="fill-bg stroke-accent" stroke-width="1"></rect>
       <text x="46" y="95" text-anchor="middle" class="fill-accent font-mono text-[8px] tracking-[0.08em]">CORE</text>
@@ -119,16 +119,16 @@ import FlowLedger from './FlowLedger.astro';
       <text x="186" y="481" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">phone memory routes answer 404</text>
       <text x="186" y="493" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">store fails to open → same: failed for the session</text>
 
-      <!-- ===== THE SLOT BOUNDARY (hairline) ===== -->
+      {/* ===== THE SLOT BOUNDARY (hairline) ===== */}
       <line x1="378" y1="92" x2="378" y2="512" class="stroke-ink/70" stroke-width="1"></line>
       <text x="0" y="0" transform="translate(392 425) rotate(-90)" class="fill-ink font-mono text-[8px] tracking-[0.08em]">THE MEMORY SLOT</text>
 
-      <!-- ===== MEMORY PLUGIN ===== -->
+      {/* ===== MEMORY PLUGIN ===== */}
       <rect x="400" y="92" width="744" height="420" class="fill-none stroke-mem/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="412" y="85" width="150" height="14" class="fill-bg stroke-mem" stroke-width="1"></rect>
       <text x="487" y="95" text-anchor="middle" class="fill-mem font-mono text-[8px] tracking-[0.08em]">MEMORY PLUGIN · memory/</text>
 
-      <!-- left column -->
+      {/* left column */}
       <rect x="412" y="118" width="352" height="64" class="fill-bg stroke-mem/70" stroke-width="1.3"></rect>
       <text x="588" y="135" text-anchor="middle" class="fill-mem font-mono text-[12px]">MemoryPlugin</text>
       <text x="588" y="149" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">plugin.py · MemorySlotPlugin</text>
@@ -153,7 +153,7 @@ import FlowLedger from './FlowLedger.astro';
       <text x="588" y="405" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">counts the sitting on the bus</text>
       <text x="588" y="417" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">one summary line per sitting · the shelf</text>
 
-      <!-- right column -->
+      {/* right column */}
       <rect x="776" y="118" width="356" height="64" class="fill-bg stroke-mem/70" stroke-width="1.3"></rect>
       <text x="954" y="135" text-anchor="middle" class="fill-ink font-mono text-[12px]">memory tools</text>
       <text x="954" y="149" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">memory_search · memory_get → untrusted</text>
@@ -178,14 +178,14 @@ import FlowLedger from './FlowLedger.astro';
       <text x="954" y="395" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">Qwen3-Embedding · local · embeddings extra</text>
       <text x="954" y="407" text-anchor="middle" class="fill-mem font-mono text-[8.5px]">no fallback — unavailable means it fails loudly</text>
 
-      <!-- planned / not built -->
+      {/* planned / not built */}
       <rect x="412" y="440" width="720" height="58" fill="url(#p2-hatch)" class="stroke-dim" stroke-width="1" stroke-dasharray="3 3" opacity="0.35"></rect>
       <rect x="412" y="440" width="720" height="58" class="fill-none stroke-dim" stroke-width="1.2" stroke-dasharray="3 3"></rect>
       <text x="772" y="459" text-anchor="middle" class="fill-ink font-mono text-[12px]">bind_subagent() → none</text>
       <text x="772" y="473" text-anchor="middle" class="fill-dim font-mono text-[8.5px]">a cruncher run asks for a MemoryWriteHandle and gets none — gists are not stored</text>
       <text x="772" y="485" text-anchor="middle" class="fill-dim font-mono text-[8.5px] italic">planned: the seam is wired; it awaits a ruling — persist gists here, or delete the verb</text>
 
-      <!-- ===== badges ===== -->
+      {/* ===== badges ===== */}
       <g>
         <circle cx="172" cy="175" r="7" class="fill-accent"></circle>
         <text x="172" y="178" text-anchor="middle" class="fill-accent-ink font-mono text-[9px] font-semibold">1</text>
@@ -199,7 +199,7 @@ import FlowLedger from './FlowLedger.astro';
         <text x="760" y="107" text-anchor="middle" class="fill-accent-ink font-mono text-[9px] font-semibold">5</text>
       </g>
 
-      <!-- ===== KEY ===== -->
+      {/* ===== KEY ===== */}
       <text x="16" y="534" class="fill-dim font-mono text-[8.5px]">KEY</text>
       <line x1="44" y1="531" x2="64" y2="531" class="stroke-accent" stroke-width="1.4" marker-end="url(#p2-solid)"></line>
       <text x="70" y="534" class="fill-dim font-mono text-[8.5px]">one turn</text>
@@ -212,7 +212,7 @@ import FlowLedger from './FlowLedger.astro';
       <rect x="384" y="527" width="8" height="8" class="fill-none stroke-dim" stroke-width="1" stroke-dasharray="2 2"></rect>
       <text x="396" y="534" class="fill-dim font-mono text-[8.5px]">planned</text>
       <text x="1144" y="534" text-anchor="end" class="fill-dim font-mono text-[8.5px]">④ returns ## Division Context · ## Agent Memory — core does not truncate; the occupant keeps to the budget</text>
-      <text x="1144" y="552" text-anchor="end" class="fill-dim font-mono text-[8.5px]">shipped — every solid box, on main @ 582b69c · dashed = planned</text>
+      <text x="1144" y="552" text-anchor="end" class="fill-dim font-mono text-[8.5px]">shipped — every solid box, on main @ a2706b2 · dashed = planned</text>
     </svg>
   </div>
 

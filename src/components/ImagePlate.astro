@@ -7,7 +7,7 @@
 // the doctor probe); far right, OUTSIDE — the ComfyUI you run and its model files. Badges ①–⑥ = one
 // picture: the model calls → the registry hands the call over → POST the workflow → the picture
 // back → write_artifact → the typed ref back to the loop. No phone, no Discord (their own plates).
-// Sources (localharness main @ 582b69c, v0.16.0): tools/builtin/image_plugin.py, generate_image_tool.py,
+// Sources (localharness v0.16.0): tools/builtin/image_plugin.py, generate_image_tool.py,
 // core/artifacts.py, core/events.py (Observation.artifact), cli/plugins_cmd.py, cli/generate_image_cmd.py,
 // README.md "Plugins",
 // SECURITY.md "Machine-level-only settings", CHANGELOG 0.16.0 Known limitations. Marker ids pi-*.
@@ -72,12 +72,12 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
         </pattern>
       </defs>
 
-      <!-- ===== header ===== -->
+      {/* ===== header ===== */}
       <rect x="16" y="18" width="28" height="20" class="fill-tool"></rect>
       <text x="30" y="33" text-anchor="middle" class="fill-accent-ink font-mono text-[11px] font-semibold">IM</text>
       <text x="54" y="34" class="fill-ink font-sans text-[15px] font-semibold">The image plugin — one tool, a folder core assigns</text>
       <text x="1144" y="16" text-anchor="end" class="fill-dim font-mono text-[8px]">LH-ARCH-001 · PLATE IMAGE · SHEET 1 OF 1</text>
-      <text x="1144" y="27" text-anchor="end" class="fill-dim font-mono text-[8px]">REV 582b69c · v0.16.0 · 2026-10-02</text>
+      <text x="1144" y="27" text-anchor="end" class="fill-dim font-mono text-[8px]">REV a2706b2 · v0.28.2 · 2026-11-17</text>
       <text x="1144" y="38" text-anchor="end" class="fill-dim font-mono text-[8px]">kind "tools" · enabled_by_default False · no install extra</text>
       <text x="1144" y="63" text-anchor="end" class="fill-dim font-mono text-[9px]">what core provides · the plugin boundary · what the plugin owns · what you run</text>
 
@@ -91,42 +91,42 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
 
       <line x1="16" y1="76" x2="1144" y2="76" class="stroke-edge" stroke-width="1"></line>
 
-      <!-- ===== zones (lowest step: 3.5% tint) ===== -->
+      {/* ===== zones (lowest step: 3.5% tint) ===== */}
       <rect x="16" y="92" width="320" height="488" class="fill-accent/[0.035] stroke-accent/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="376" y="92" width="380" height="488" class="fill-tool/[0.035] stroke-tool/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="824" y="92" width="320" height="488" class="fill-ink/[0.015] stroke-edge" stroke-width="1" stroke-dasharray="5 5"></rect>
 
-      <!-- ===== edges (drawn first; each in the hue of the side it leaves) ===== -->
+      {/* ===== edges (drawn first; each in the hue of the side it leaves) ===== */}
       <g class="fill-none stroke-accent" stroke-width="1.4">
-        <!-- ① the model calls a tool -->
+        {/* ① the model calls a tool */}
         <line x1="176" y1="270" x2="176" y2="287" marker-end="url(#pi-solid)"></line>
-        <!-- ② the registry hands the call to the plugin's tool -->
+        {/* ② the registry hands the call to the plugin's tool */}
         <line x1="324" y1="296" x2="387" y2="296" marker-end="url(#pi-solid)"></line>
       </g>
       <g class="fill-none stroke-tool" stroke-width="1.4">
-        <!-- ③ POST the workflow -->
+        {/* ③ POST the workflow */}
         <line x1="744" y1="262" x2="835" y2="262" marker-end="url(#pi-tool)"></line>
-        <!-- ⑤ write_artifact into core's folder -->
+        {/* ⑤ write_artifact into core's folder */}
         <path d="M388,306 L366,306 L366,400 L325,400" marker-end="url(#pi-tool)"></path>
       </g>
-      <!-- ④ the picture back (leaves ComfyUI: grey) -->
+      {/* ④ the picture back (leaves ComfyUI: grey) */}
       <line x1="836" y1="294" x2="745" y2="294" class="fill-none stroke-dim" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#pi-dash)"></line>
       <g class="fill-none stroke-tool/60" stroke-width="1.2" stroke-dasharray="4 4">
-        <!-- ⑥ the result, with its typed ref, back to the loop -->
+        {/* ⑥ the result, with its typed ref, back to the loop */}
         <path d="M388,252 L372,252 L372,238 L325,238" marker-end="url(#pi-tool)"></path>
-        <!-- doctor probe → ComfyUI -->
+        {/* doctor probe → ComfyUI */}
         <path d="M744,540 L1104,540 L1104,313" marker-end="url(#pi-tool)"></path>
-        <!-- tools() constructs the tool; the tool loads the template -->
+        {/* tools() constructs the tool; the tool loads the template */}
         <line x1="566" y1="178" x2="566" y2="235" marker-end="url(#pi-tool)"></line>
         <line x1="566" y1="330" x2="566" y2="313" marker-end="url(#pi-tool)"></line>
       </g>
       <g class="fill-none stroke-accent/60" stroke-width="1.2" stroke-dasharray="4 4">
-        <!-- settings: ctx.config -->
+        {/* settings: ctx.config */}
         <line x1="324" y1="146" x2="387" y2="146" marker-end="url(#pi-solid)"></line>
-        <!-- enable → doctor, once -->
+        {/* enable → doctor, once */}
         <line x1="324" y1="520" x2="387" y2="520" marker-end="url(#pi-solid)"></line>
       </g>
-      <!-- ComfyUI loads the model files -->
+      {/* ComfyUI loads the model files */}
       <line x1="984" y1="236" x2="984" y2="179" class="fill-none stroke-dim" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#pi-dash)"></line>
 
       <text x="186" y="283" class="fill-dim font-mono text-[8.5px]">the model calls</text>
@@ -138,7 +138,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       <text x="752" y="534" class="fill-dim font-mono text-[8.5px]">the reachability probe</text>
       <text x="992" y="212" class="fill-dim font-mono text-[8.5px]">loads</text>
 
-      <!-- ===== zone tabs + the plugin boundary ===== -->
+      {/* ===== zone tabs + the plugin boundary ===== */}
       <rect x="28" y="85" width="36" height="14" class="fill-bg stroke-accent" stroke-width="1"></rect>
       <text x="46" y="95" text-anchor="middle" class="fill-accent font-mono text-[8px] tracking-[0.08em]">CORE</text>
       <line x1="356" y1="92" x2="356" y2="580" class="stroke-ink/70" stroke-width="1"></line>
@@ -148,7 +148,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       <rect x="836" y="85" width="112" height="14" class="fill-bg stroke-edge" stroke-width="1"></rect>
       <text x="892" y="95" text-anchor="middle" class="fill-dim font-mono text-[8px] tracking-[0.08em]">OUTSIDE · YOU RUN IT</text>
 
-      <!-- ===== nodes: title · source file · ≤3 icon clauses ===== -->
+      {/* ===== nodes: title · source file · ≤3 icon clauses ===== */}
       {[...nodes].map((n) => {
         const [x, y, w, tone, title, src, cs, lead] = n;
         const isPlanned = n === planned;
@@ -186,7 +186,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
         );
       })}
 
-      <!-- ===== badges (accent, on the edge they number) ===== -->
+      {/* ===== badges (accent, on the edge they number) ===== */}
       <g>
         <circle cx="162" cy="279" r="7" class="fill-accent"></circle>
         <text x="162" y="282" text-anchor="middle" class="fill-accent-ink font-mono text-[9px] font-semibold">1</text>
@@ -202,7 +202,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
         <text x="346" y="241" text-anchor="middle" class="fill-accent font-mono text-[9px] font-semibold">6</text>
       </g>
 
-      <!-- ===== KEY ===== -->
+      {/* ===== KEY ===== */}
       <text x="16" y="604" class="fill-dim font-mono text-[8.5px]">KEY</text>
       <line x1="44" y1="601" x2="64" y2="601" class="stroke-accent" stroke-width="1.4" marker-end="url(#pi-solid)"></line>
       <text x="70" y="604" class="fill-dim font-mono text-[8.5px]">one picture · hue = the side it leaves</text>
@@ -215,7 +215,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       <rect x="594" y="597" width="8" height="8" class="fill-none stroke-dim" stroke-width="1" stroke-dasharray="2 2"></rect>
       <text x="606" y="604" class="fill-dim font-mono text-[8.5px]">planned</text>
       <text x="1144" y="622" text-anchor="end" class="fill-dim font-mono text-[8.5px]">⑥ the result names the file; the typed ref is what a channel shows — see the mobile and dispatch plates</text>
-      <text x="1144" y="638" text-anchor="end" class="fill-dim font-mono text-[8.5px]">shipped — every box on this sheet, on main @ 582b69c · landing, planned: none</text>
+      <text x="1144" y="638" text-anchor="end" class="fill-dim font-mono text-[8.5px]">shipped — every box on this sheet, on main @ a2706b2 · landing, planned: none</text>
     </svg>
   </div>
 

@@ -1,7 +1,7 @@
 ---
 // Shared stroke glyphs (generic geometry, not third-party brand marks).
 // prettier-ignore
-export type IconName = 'server' | 'llama' | 'studio' | 'cpp' | 'shield' | 'doc' | 'gauge' | 'box' | 'cloud-off' | 'globe' | 'search' | 'repeat' | 'clock' | 'meter-off' | 'issue' | 'book' | 'prompt' | 'agent' | 'star' | 'download' | 'check' | 'menu' | 'close' | 'layers' | 'key' | 'plug' | 'phone' | 'image' | 'bell' | 'reply' | 'folder' | 'chat' | 'lock';
+export type IconName = 'server' | 'llama' | 'studio' | 'cpp' | 'shield' | 'doc' | 'gauge' | 'box' | 'cloud-off' | 'globe' | 'search' | 'repeat' | 'clock' | 'meter-off' | 'issue' | 'book' | 'prompt' | 'agent' | 'star' | 'download' | 'check' | 'menu' | 'close' | 'layers' | 'key' | 'plug' | 'phone' | 'image' | 'bell' | 'reply' | 'folder' | 'chat' | 'lock' | 'wrench';
 // tone: the glyph's hue (default accent). Plates pass their row hue and x/y/width/height, which
 // land on the root <svg> so a glyph can sit inside another SVG (class="" drops the size-4 default).
 export type IconTone = 'accent' | 'infra' | 'tool' | 'amber' | 'ext' | 'dim';
@@ -223,5 +223,12 @@ const [st, fi] = tones[tone as IconTone];
       <rect x="3.5" y="7" width="9" height="6.5"></rect>
       <path d="M5.5,7 v-1.5 a2.5,2.5 0 0 1 5,0 v1.5"></path>
     </g>
+  )}
+  {name === 'wrench' && (
+    <path
+      d="M10.8,2.6 a3,3 0 0 0 -3,4 l-5,5 a1.1,1.1 0 0 0 1.6,1.6 l5,-5 a3,3 0 0 0 4,-3 l-1.9,1.1 l-1.6,-0.9 l-0.1,-1.8 z"
+      class={`fill-none ${st}`}
+      stroke-width="1.3"
+      stroke-linejoin="round"></path>
   )}
 </svg>

@@ -2,7 +2,7 @@
 // /plugins/mobile/ — the mobile plugin, the phone app (PluginPage template).
 // Renamed from /plugins/web/ 2026-10-02 (owner: "web" reads as web search); the old path redirects
 // via astro.config.mjs `redirects`. Rows trace to
-// localharness main @ 582b69c: cli/mobile_plugin.py, channels/mobile/protocol.py, SECURITY.md
+// localharness main: cli/mobile_plugin.py, channels/mobile/protocol.py, SECURITY.md
 // "`localharness mobile`", README plugins table + docs/mobile.md.
 import PluginPage from '../../layouts/PluginPage.astro';
 import FigureFrame from '../../components/FigureFrame.astro';
@@ -22,7 +22,7 @@ const how: Row[] = [
 const surfaces: Row[] = [
   ['box', 'localharness mobile', 'serves the phone app; --rotate-token cuts off every paired phone.'],
   ['repeat', '--incognito · --replay · --ui-dir', 'pictures kept out of the phone’s cache, a recorded session, or your own page.'],
-  ['prompt', 'slash commands', 'none; the phone page has no command menu.'],
+  ['prompt', 'slash commands', 'typed on the phone as at the terminal, except /image, /plugins and /mcp.'],
   ['doc', 'mobile.public_url', 'the address your phone opens, saved once, machine-level only; the port and bind address stay flags.'],
   ['prompt', '/plugins enable mobile', 'inside a running session: until it is set up, asks what it needs and checks it; then restarts with your conversation kept.'],
   ['meter-off', 'localharness plugins enable mobile', 'off by default; needs the mobile extra; disable removes the channel and the command.'],

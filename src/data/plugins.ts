@@ -16,8 +16,7 @@ export const PLUGINS: { name: string; href: string; icon: IconName; clause: stri
 // terminal session runs the plugin's setup step on the plain terminal and restarts the session with
 // the plugin on and the conversation kept; the shell's `localharness plugins enable <name>` runs the
 // same step (its success line adds "takes effect on the next `localharness start`"). Sources:
-// localharness @ 0f54f1d (branch feature/setup-wizard; not released when this was written — publish
-// this with the release that carries it); autoresearch's step re-captured @ e7918c3 (its API key
+// localharness branch feature/setup-wizard; autoresearch's step re-captured (its API key
 // question, and the line naming the host before the check).
 // - frame: cli/ui.py startup_banner (wordmark, model, cwd; version left out) and start_cmd.py's
 //   `Plugins: <running names>` line, in BUILTIN_PLUGINS order. memory and autoresearch are on by
@@ -103,7 +102,7 @@ export const SETUP: Record<string, SetupFlowData> = {
     ],
     'mobile: on, but not set up yet — not enrolled yet',
     [],
-    "Set up the LocalHarness phone app on this machine. Install LocalHarness with its mobile extra, keeping the extras I already use. Run `localharness mobile` and leave it running: it serves the page on this machine only, so do not pass --allow-unsafe-bind. To reach it from my phone, put it behind a private network I already use, for example `tailscale serve --bg 8765`, rather than opening a port to the internet. You are done when `localharness doctor` shows web enrolled and my phone has scanned the pairing QR."
+    "Set up the LocalHarness phone app on this machine. Install LocalHarness with its mobile extra, keeping the extras I already use. Run `localharness mobile` and leave it running: it serves the page on this machine only, so do not pass --allow-unsafe-bind. To reach it from my phone, put it behind a private network I already use, for example `tailscale serve --bg 8765`, rather than opening a port to the internet. You are done when `localharness doctor` shows mobile enrolled and my phone has scanned the pairing QR."
   ),
   memory: flow(
     'memory',
@@ -169,7 +168,7 @@ export const SETUP: Record<string, SetupFlowData> = {
       { kind: 'good', text: '✓ browser-binary: chromium_headless_shell-1248' },
       { kind: 'good', text: '✓ browser-launch: reach check ok' },
       { kind: 'good', text: '✓ browser-sandbox' },
-      { kind: 'out', text: "  browser_fetch (pages that need JavaScript) works once Chromium is downloaded and `localharness doctor` shows every browser row passing; `localharness plugins enable browser` does the download." },
+      { kind: 'out', text: "  browser_fetch reads pages that need JavaScript, and browser_open, click, type and scroll let the web researcher click through them anonymously, once Chromium is downloaded and `localharness doctor` shows every browser row passing; `localharness plugins enable browser` does the download." },
     ],
     on('browser'),
     [],

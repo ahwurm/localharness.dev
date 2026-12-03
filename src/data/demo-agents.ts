@@ -2,7 +2,7 @@
 // Renders as fig. 04 "Agents" (#agents): a fresh install asked what it ships.
 //
 // Provenance: recaptured 2026-07-04 on the DGX Spark reference box for v0.7.0.
-//   - repo: github.com/ahwurm/localharness @ main (fabfde4, v0.7.0 — the release that
+//   - repo: github.com/ahwurm/localharness @ main (53de8d1, v0.7.0 — the release that
 //     renamed the built-in root agent `default` → `orchestrator`), fresh worktree
 //   - endpoint: vLLM at localhost:8000 serving qwen3.6-27b
 //   - commands: `localharness init` into a fresh sandbox HOME, then
@@ -11,7 +11,7 @@
 //     answer as drawn. Three takes were captured and the clean numbered-list draw
 //     (take 1) chosen; text below is that take VERBATIM. The 5th roster entry is now
 //     `orchestrator` (the renamed root), not `default`.
-//   - roster verified against src/localharness/agent/subagent.py @ fabfde4
+//   - roster verified against src/localharness/agent/subagent.py @ 53de8d1
 //     (explore · web-researcher · cruncher · search-verifier; orchestrator = the root)
 //   - the replay compresses the model-thinking pause only, never text
 // Cosmetic normalizations (same policy as demo-session.ts): the REPL's Rich panels

@@ -8,7 +8,7 @@
 // your phone through your proxy. Badges ①–⑦ = one message: the phone posts → the server hands it to
 // the channel → a turn on the bus → every event back → the stream to the phone → the gate parks an
 // ask → push. Two lanes (call above, return below) keep the four hops one straight line each.
-// Sources (localharness main @ 582b69c, v0.16.0): cli/mobile_plugin.py, channels/mobile/{server,channel,
+// Sources (localharness v0.16.0): cli/mobile_plugin.py, channels/mobile/{server,channel,
 // protocol,push}.py docstrings, docs/mobile.md, SECURITY.md "`localharness mobile`", README.md "Plugins",
 // CHANGELOG 0.16.0 Known limitations.
 // Hue: infra (channels are infra on Plate I). Marker ids pw-*. SVG at lg+; FlowLedger below.
@@ -33,9 +33,9 @@ const nodes: N[] = [
   [28, 114, 296, 'core', 'EventBus', 'core/bus.py · typed · ordered', [['chat', 'UserMessage in · every event out'], ['layers', 'a channel sees every event, tool results too', 1]], true],
   [28, 196, 296, 'core', 'PermissionGate', 'agent/gate.py', [['shield', 'one gate: the orchestrator and every subagent'], ['clock', 'auto: a blacklisted call is parked —\nthe model carries on without that step'], ['phone', 'answer from the phone, terminal or Discord']]],
   [28, 300, 296, 'core', 'artifact roots', 'core/artifacts.py', [['folder', 'core computes <state dir>/artifacts/<plugin>/'], ['lock', 'serves only the roots this session bound'], ['image', 'png · jpeg · webp · a core-minted id']]],
-  [28, 392, 296, 'core', 'MemorySlot · browse()', 'plugins/slot.py · the occupant’s browse API', [['search', 'list · search · history · edit · forget']]],
+  [28, 392, 296, 'core', 'MemorySlot · browse()', 'plugins/slot.py · the occupant’s browse API', [['search', 'search · get · edit · forget · promote']]],
   // PLUGIN — channel side
-  [388, 114, 240, 'plug', 'WebChannel', 'channels/mobile/channel.py', [['layers', 'the bus, faithfully,\nover one SSE stream'], ['bell', 'asks: a queue with a badge, not a modal'], ['issue', 'an unanswered ask ends in a rejection', 1]], true],
+  [388, 114, 240, 'plug', 'MobileChannel', 'channels/mobile/channel.py', [['layers', 'the bus, faithfully,\nover one SSE stream'], ['bell', 'asks: a queue with a badge, not a modal'], ['issue', 'an unanswered ask ends in a rejection', 1]], true],
   [388, 236, 240, 'plug', 'untrusted_ingest', 'channels/mobile/protocol.py', [['globe', 'web_search · web_fetch ·\nweb_page_query'], ['shield', 'a label, never a filter —\nnothing dropped']]],
   [388, 338, 240, 'plug', 'Pictures', 'channels/mobile/server.py', [['image', 'GET /api/artifacts · 60 a page'], ['doc', 'id · type · size — no path, no prompt'], ['lock', '--incognito: no-store, gallery off']]],
   [388, 428, 240, 'plug', 'Memory', 'channels/mobile/server.py', [['search', '/api/memory → the slot’s browse()'], ['issue', 'memory off → those routes answer 404']]],
@@ -48,15 +48,16 @@ const nodes: N[] = [
   [944, 114, 188, 'out', 'your phone', 'channels/mobile/ui/index.html', [['doc', 'reference page ·\none HTML file'], ['box', 'fork it —\nthe API is complete'], ['image', 'a picture only from the\ntyped artifact field', 1]]],
   [944, 240, 188, 'out', 'your proxy', null, [['lock', 'over HTTPS'], ['prompt', 'tailscale serve --bg 8765']]],
   [944, 308, 188, 'out', 'Add to Home Screen', null, [['phone', '→ an app'], ['bell', 'lock-screen push, two reasons:\na long turn ended ·\nyou’re needed', 1]]],
+  [664, 412, 236, 'plug', 'one live session', 'docs/mobile.md', [['doc', 'bound to the directory you launch in'], ['clock', 'sleeps when unused ·\nwakes on your next message'], ['clock', 'planned: switching between live chats', 3]]],
 ];
-const planned: N = [664, 412, 236, 'plug', 'one live session', 'docs/mobile.md', [['doc', 'bound to the directory you launch in'], ['clock', 'sleeps when unused ·\nwakes on your next message'], ['clock', 'planned: switching between live chats', 3], ['lock', 'incognito is not yet a private mode', 3]]];
+const planned: N | null = null;
 const rowsOf = (cs: C[]) => cs.flatMap(([i, t, k = 0]) => t.split('\n').map((line, j) => ({ icon: j ? null : i, line, k })));
 const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
 ---
 
 <figure
   role="img"
-  aria-label="Plate mobile: the mobile plugin — your phone as a channel, one message numbered one to seven. On the core side: the event bus, typed and ordered, taking the user message in and sending every event out, which means a channel sees every event, tool results included; the permission gate, one gate for the orchestrator and every subagent, which in auto mode parks a blacklisted call so the model carries on without it, answerable from the phone, the terminal or Discord; the artifact roots core computes and serves, only the roots this session bound, only png, jpeg or webp under a core-minted id; and the memory slot's browse interface. Across the plugin boundary the mobile plugin owns, on the channel side, the web channel, which mirrors the bus faithfully over one event stream, shows permission asks as a queue with a badge, and turns every unanswered ask into a rejection; the untrusted_ingest label on frames from web_search, web_fetch and web_page_query, a label and never a filter; the Pictures and Memory screens — a gallery of ids, sixty a page, with no path or prompt, turned off in incognito, and the memory routes, which answer 404 with memory off; and the plugin class, on by default once the mobile extra is installed. On the network side it owns the localharness mobile server, loopback only unless you pass allow-unsafe-bind, with an app token on every request; QR pairing, which carries the token in the URL fragment so no log sees it, where rotating the token cuts off every phone at once; and push, with keys kept on this machine and payloads encrypted to each device. Outside: your phone, reached through your own proxy over HTTPS, running the one-file reference page you can fork, added to the home screen, buzzed for a finished long turn or when you are needed, and showing a picture only from the typed artifact field. One: the phone posts a message. Two: the server hands it to the channel. Three: it becomes a turn on the bus. Four: every event comes back to the channel. Five: the frames stream to the phone. Six: the gate parks an ask, which the channel queues. Seven: push tells the phone. One live session per directory: it sleeps when unused and your next message wakes it with the conversation kept, the drawer lists past chats, and switching between live chats is planned."
+  aria-label="Plate mobile: the mobile plugin — your phone as a channel, one message numbered one to seven. On the core side: the event bus, typed and ordered, taking the user message in and sending every event out, which means a channel sees every event, tool results included; the permission gate, one gate for the orchestrator and every subagent, which in auto mode parks a blacklisted call so the model carries on without it, answerable from the phone, the terminal or Discord; the artifact roots core computes and serves, only the roots this session bound, only png, jpeg or webp under a core-minted id; and the memory slot's browse interface. Across the plugin boundary the mobile plugin owns, on the channel side, the mobile channel, which mirrors the bus faithfully over one event stream, shows permission asks as a queue with a badge, and turns every unanswered ask into a rejection; the untrusted_ingest label on frames from web_search, web_fetch and web_page_query and on an ask from any tool that declares untrusted ingest, a label and never a filter; the Pictures and Memory screens — a gallery of ids, sixty a page, with no path or prompt, turned off in incognito, and the memory routes, which answer 404 with memory off; and the plugin class, off by default and needing the mobile extra. On the network side it owns the localharness mobile server, loopback only unless you pass allow-unsafe-bind, with an app token on every request; QR pairing, which carries the token in the URL fragment so no log sees it, where rotating the token cuts off every phone at once; and push, with keys kept on this machine and payloads encrypted to each device. Outside: your phone, reached through your own proxy over HTTPS, running the one-file reference page you can fork, added to the home screen, buzzed for a finished long turn or when you are needed, and showing a picture only from the typed artifact field. One: the phone posts a message. Two: the server hands it to the channel. Three: it becomes a turn on the bus. Four: every event comes back to the channel. Five: the frames stream to the phone. Six: the gate parks an ask, which the channel queues. Seven: push tells the phone. One live session per directory: it sleeps when unused and your next message wakes it with the conversation kept, the drawer lists past chats, and switching between live chats is planned."
 >
   <div class="hidden w-full lg:block" aria-hidden="true">
     <svg viewBox="0 0 1160 674" class="w-full">
@@ -78,12 +79,12 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
         </pattern>
       </defs>
 
-      <!-- ===== header ===== -->
+      {/* ===== header ===== */}
       <rect x="16" y="18" width="28" height="20" class="fill-infra"></rect>
       <text x="30" y="33" text-anchor="middle" class="fill-accent-ink font-mono text-[11px] font-semibold">MO</text>
       <text x="54" y="34" class="fill-ink font-sans text-[15px] font-semibold">The mobile plugin — your phone as a channel</text>
       <text x="1144" y="16" text-anchor="end" class="fill-dim font-mono text-[8px]">LH-ARCH-001 · PLATE MOBILE · SHEET 1 OF 1</text>
-      <text x="1144" y="27" text-anchor="end" class="fill-dim font-mono text-[8px]">REV v0.16.1 · 2026-10-04</text>
+      <text x="1144" y="27" text-anchor="end" class="fill-dim font-mono text-[8px]">REV v0.28.2 · 2026-11-17</text>
       <text x="1144" y="38" text-anchor="end" class="fill-dim font-mono text-[8px]">plugin "mobile" · kind "channel" · requires_extra "mobile"</text>
       <text x="1144" y="63" text-anchor="end" class="fill-dim font-mono text-[9px]">what core provides · the plugin boundary · what the plugin owns · your phone</text>
 
@@ -91,29 +92,29 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       <rect x="64" y="53" width="10" height="10" class="fill-accent/20 stroke-accent"></rect>
       <text x="78" y="62" class="fill-dim font-mono text-[8px]">CORE</text>
       <rect x="114" y="53" width="10" height="10" class="fill-infra/20 stroke-infra"></rect>
-      <text x="128" y="62" class="fill-dim font-mono text-[8px]">MOBILE PLUGIN (web)</text>
-      <rect x="236" y="53" width="10" height="10" class="fill-edge stroke-edge"></rect>
-      <text x="250" y="62" class="fill-dim font-mono text-[8px]">OUTSIDE</text>
+      <text x="128" y="62" class="fill-dim font-mono text-[8px]">MOBILE PLUGIN</text>
+      <rect x="206" y="53" width="10" height="10" class="fill-edge stroke-edge"></rect>
+      <text x="220" y="62" class="fill-dim font-mono text-[8px]">OUTSIDE</text>
 
       <line x1="16" y1="76" x2="1144" y2="76" class="stroke-edge" stroke-width="1"></line>
 
-      <!-- ===== zones (lowest step: 3.5% tint) ===== -->
+      {/* ===== zones (lowest step: 3.5% tint) ===== */}
       <rect x="16" y="92" width="320" height="514" class="fill-accent/[0.035] stroke-accent/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="376" y="92" width="536" height="514" class="fill-infra/[0.035] stroke-infra/45" stroke-width="1" stroke-dasharray="5 5"></rect>
       <rect x="932" y="92" width="212" height="514" class="fill-ink/[0.015] stroke-edge" stroke-width="1" stroke-dasharray="5 5"></rect>
 
-      <!-- ===== edges (drawn first; each in the hue of the side it leaves) ===== -->
-      <!-- call lane y140: phone → server → channel → bus -->
+      {/* ===== edges (drawn first; each in the hue of the side it leaves) ===== */}
+      {/* call lane y140: phone → server → channel → bus */}
       <line x1="944" y1="140" x2="901" y2="140" class="stroke-ink/70" stroke-width="1.4" marker-end="url(#pw-ink)"></line>
       <g class="fill-none stroke-infra" stroke-width="1.4">
         <line x1="664" y1="140" x2="629" y2="140" marker-end="url(#pw-infra)"></line>
         <line x1="388" y1="140" x2="325" y2="140" marker-end="url(#pw-infra)"></line>
-        <!-- ⑦ push -->
+        {/* ⑦ push */}
         <line x1="900" y1="340" x2="943" y2="340" marker-end="url(#pw-infra)"></line>
       </g>
-      <!-- ⑥ the gate parks an ask; the channel queues it -->
+      {/* ⑥ the gate parks an ask; the channel queues it */}
       <path d="M324,226 L470,226 L470,203" class="fill-none stroke-accent" stroke-width="1.4" marker-end="url(#pw-solid)"></path>
-      <!-- returns · reads (dashed, in the leaving side's hue) -->
+      {/* returns · reads (dashed, in the leaving side's hue) */}
       <g class="fill-none stroke-accent/60" stroke-width="1.2" stroke-dasharray="4 4">
         <line x1="324" y1="168" x2="387" y2="168" marker-end="url(#pw-solid)"></line>
         <line x1="324" y1="340" x2="387" y2="340" marker-end="url(#pw-solid)"></line>
@@ -122,12 +123,12 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       <g class="fill-none stroke-infra/60" stroke-width="1.2" stroke-dasharray="4 4">
         <line x1="628" y1="168" x2="663" y2="168" marker-end="url(#pw-infra)"></line>
         <line x1="900" y1="168" x2="943" y2="168" marker-end="url(#pw-infra)"></line>
-        <!-- the label rides the channel's frames -->
+        {/* the label rides the channel's frames */}
         <line x1="560" y1="236" x2="560" y2="203" marker-end="url(#pw-infra)"></line>
-        <!-- the screens are /api routes on the server -->
+        {/* the screens are /api routes on the server */}
         <path d="M628,350 L646,350 L646,194 L663,194" marker-end="url(#pw-infra)"></path>
         <path d="M628,440 L646,440 L646,350"></path>
-        <!-- QR, shown once, scanned by the phone -->
+        {/* QR, shown once, scanned by the phone */}
         <line x1="900" y1="220" x2="943" y2="220" marker-end="url(#pw-infra)"></line>
       </g>
 
@@ -135,18 +136,18 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       <text x="568" y="222" class="fill-dim font-mono text-[8.5px]">labels frames</text>
       <text x="906" y="214" class="fill-dim font-mono text-[8.5px]">QR</text>
 
-      <!-- ===== zone tabs + the plugin boundary ===== -->
+      {/* ===== zone tabs + the plugin boundary ===== */}
       <rect x="28" y="85" width="36" height="14" class="fill-bg stroke-accent" stroke-width="1"></rect>
       <text x="46" y="95" text-anchor="middle" class="fill-accent font-mono text-[8px] tracking-[0.08em]">CORE</text>
       <line x1="356" y1="92" x2="356" y2="606" class="stroke-ink/70" stroke-width="1"></line>
       <text x="0" y="0" transform="translate(352 602) rotate(-90)" class="fill-ink font-mono text-[8px] tracking-[0.08em]">PLUGIN BOUNDARY</text>
-      <rect x="388" y="85" width="226" height="14" class="fill-bg stroke-infra" stroke-width="1"></rect>
-      <text x="501" y="95" text-anchor="middle" class="fill-infra font-mono text-[8px] tracking-[0.08em]">MOBILE PLUGIN · web · channels/mobile/</text>
+      <rect x="388" y="85" width="190" height="14" class="fill-bg stroke-infra" stroke-width="1"></rect>
+      <text x="483" y="95" text-anchor="middle" class="fill-infra font-mono text-[8px] tracking-[0.08em]">MOBILE PLUGIN · channels/mobile/</text>
       <rect x="944" y="85" width="56" height="14" class="fill-bg stroke-edge" stroke-width="1"></rect>
       <text x="972" y="95" text-anchor="middle" class="fill-dim font-mono text-[8px] tracking-[0.08em]">OUTSIDE</text>
 
-      <!-- ===== nodes: title · source file · ≤3 icon clauses ===== -->
-      {[...nodes, planned].map((n) => {
+      {/* ===== nodes: title · source file · ≤3 icon clauses ===== */}
+      {[...nodes].map((n) => {
         const [x, y, w, tone, title, src, cs, lead] = n;
         const isPlanned = n === planned;
         const h = height(n);
@@ -183,7 +184,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
         );
       })}
 
-      <!-- ===== badges (accent) ===== -->
+      {/* ===== badges (accent) ===== */}
       <g>
         <circle cx="922" cy="140" r="7" class="fill-accent"></circle>
         <text x="922" y="143" text-anchor="middle" class="fill-accent-ink font-mono text-[9px] font-semibold">1</text>
@@ -201,7 +202,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
         <text x="922" y="343" text-anchor="middle" class="fill-accent-ink font-mono text-[9px] font-semibold">7</text>
       </g>
 
-      <!-- ===== KEY ===== -->
+      {/* ===== KEY ===== */}
       <text x="16" y="630" class="fill-dim font-mono text-[8.5px]">KEY</text>
       <line x1="44" y1="627" x2="64" y2="627" class="stroke-accent" stroke-width="1.4" marker-end="url(#pw-solid)"></line>
       <text x="70" y="630" class="fill-dim font-mono text-[8.5px]">one message · hue = the side it leaves</text>
@@ -213,8 +214,8 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       <text x="488" y="630" class="fill-dim font-mono text-[8.5px]">landing</text>
       <rect x="540" y="623" width="8" height="8" class="fill-none stroke-dim" stroke-width="1" stroke-dasharray="2 2"></rect>
       <text x="552" y="630" class="fill-dim font-mono text-[8.5px]">planned</text>
-      <text x="1144" y="646" text-anchor="end" class="fill-dim font-mono text-[8.5px]">the label covers the three built-in web tools only — a plugin tool that ingests is kept from host tools, not labeled</text>
-      <text x="1144" y="662" text-anchor="end" class="fill-dim font-mono text-[8.5px]">shipped — every solid box, on main @ 2f15f15 · dashed = planned</text>
+      <text x="1144" y="646" text-anchor="end" class="fill-dim font-mono text-[8.5px]">the label: on a tool row, the three built-in web tools only · on an ask, any tool that declares untrusted ingest</text>
+      <text x="1144" y="662" text-anchor="end" class="fill-dim font-mono text-[8.5px]">shipped — every solid box, on main @ a2706b2 · dashed = planned</text>
     </svg>
   </div>
 
@@ -230,7 +231,7 @@ const height = (n: N) => 28 + 12 * ((n[5] ? 1 : 0) + rowsOf(n[6]).length);
       { n: 7, icon: 'bell', title: 'push', text: 'a long turn ended, or you’re needed — payloads encrypted per device' },
       { kind: 'loop', icon: 'image', title: 'Pictures · Memory', text: 'core’s artifact roots and the slot’s browse(), as /api routes' },
       { kind: 'loop', icon: 'key', title: 'QR pairing', text: 'the token rides the URL fragment — no log sees it' },
-      { kind: 'blocked', icon: 'doc', title: 'one live session', text: 'sleeps when unused, wakes on your next message · switching between live chats — planned' },
+      { kind: 'loop', icon: 'doc', title: 'one live session', text: 'sleeps when unused, wakes on your next message · switching between live chats — planned' },
       { kind: 'note', text: 'in the CLI: localharness mobile · plugins disable mobile.' },
     ]}
   />

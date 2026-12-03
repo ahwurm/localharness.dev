@@ -1,0 +1,385 @@
+---
+// A recorded session drawn from its own ANSI output (scripts/demos/take2pane.py). The page carries the prompt, the answer
+// and the final screen (a short session whole); the replay file beside the page carries the rest and the recorded frames.
+// The view rests at the end with no JS (column-reverse).
+import { segments, styleCss, withCursor, TERM_BG, TERM_FG, type PageData, type Run } from './terminal';
+
+interface Props {
+  title: string;
+  mobileTitle?: string; // shown in place of the title below sm
+  data: PageData;
+  class?: string;
+  fill?: boolean; // xl and up: the pane fills its grid row and the bottom chrome sits on the bottom edge
+}
+const { title, mobileTitle, data, class: boxClass = '', fill = false } = Astro.props;
+const id = String(data.header.source).replace(/[^\w.-]/g, '');
+const cells = (runs: [string, number, boolean][]) => runs.map(([t, s, c]) => ({ cls: [`s${s}`, c && 'tp-cur'], parts: segments(t) }));
+---
+
+{/* a fallback glyph gets a fixed cell box so the grid never drifts; a gap marks rows only the replay file holds */}
+<div
+  data-term-pane
+  data-term={id}
+  data-src={data.replay}
+  data-total={data.total}
+  class:list={['flex min-w-0 flex-col self-start border border-edge bg-surface', data.rows_above > 0 && 'tp-above tp-rest', data.fade_clear > 0 && 'tp-clear', fill && 'tp-fill', boxClass]}
+  style={`--cols:${data.cols};--view-rows:${data.view_rows};--fade-clear:${data.fade_clear};--tbg:${TERM_BG};--tfg:${TERM_FG}`}
+>
+  <div class="flex items-center justify-between border-b border-edge/70 px-4 py-2">
+    <span class="truncate font-mono text-xs text-dim">{mobileTitle ? <Fragment><span class="sm:hidden">{mobileTitle}</span><span class="max-sm:hidden">{title}</span></Fragment> : title}</span>
+    <button
+      type="button"
+      data-replay
+      class="hidden border border-edge px-2 py-0.5 font-mono text-[11px] text-dim transition-colors duration-200 hover:border-accent/40 hover:text-ink"
+      >replay</button
+    >
+  </div>
+  <div class="tp-wrap">
+    <div class="tp-screen" data-screen>
+      <div class="tp-inner">
+        {
+          data.lines.map((l, k) => (
+            <Fragment>
+              {l.i !== (k ? data.lines[k - 1].i + 1 : 0) && <div class="tp-gap" data-gap aria-hidden="true" />}
+              <div data-l={l.i} class:list={[l.wm && 'tp-wm']} data-nosnippet={l.k === 'turn' ? '' : undefined}>{l.rows.map((r: Run[]) => <div class="tp-l">{cells(r.map(([t, s]) => [t, s, false])).map(({ cls, parts }) => <span class:list={cls}>{parts.map(([x, w]) => (w ? <span class={`tp-g w${w}`}>{x}</span> : x))}</span>)}</div>)}</div>
+            </Fragment>
+          ))
+        }
+        <div data-live data-nosnippet>
+          {
+            data.final.rows.map((row, ri) => (
+              <div class="tp-l">{cells(withCursor(row, data.final.cur && data.final.cur[0] === ri ? data.final.cur[1] : null)).map(({ cls, parts }) => <span class:list={cls}>{parts.map(([x, w]) => (w ? <span class={`tp-g w${w}`}>{x}</span> : x))}</span>)}</div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  <style set:html={styleCss(`[data-term="${id}"]`, data.styles)}></style>
+  {!data.replay && <script type="application/json" data-term-frames set:html={JSON.stringify({ lines: [], live_rows: data.live_rows, frames: data.frames })} />}
+</div>
+
+<script>
+  import { segments, withCursor, schedule, type ReplayData, type TermFrame, type Run } from './terminal';
+
+  const row = (runs: Run[], col: number | null) => {
+    const div = document.createElement('div');
+    div.className = 'tp-l';
+    for (const [t, s, c] of withCursor(runs, col)) {
+      const span = document.createElement('span');
+      span.className = `s${s}${c ? ' tp-cur' : ''}`;
+      for (const [x, w] of segments(t)) {
+        if (!w) span.append(x);
+        else {
+          const g = document.createElement('span');
+          g.className = `tp-g w${w}`;
+          g.textContent = x;
+          span.append(g);
+        }
+      }
+      div.append(span);
+    }
+    return div;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-term-pane]').forEach((pane) => {
+    if (pane.dataset.tpInit) return;
+    pane.dataset.tpInit = '1';
+    const screen = pane.querySelector<HTMLElement>('[data-screen]')!;
+    const live = pane.querySelector<HTMLElement>('[data-live]')!;
+    const finalLive = [...live.childNodes];
+    // fig. 03: the section around the pane holds the plate ([data-node]/[data-edge]) and the bus-event ticker
+    const scope = pane.closest<HTMLElement>('[data-demo-scope]');
+    const ticker = scope?.querySelector<HTMLElement>('[data-ticker]');
+    const evCount = scope?.querySelector<HTMLElement>('[data-ev-count]');
+    let evEls: HTMLElement[] = [];
+    let replay: Promise<ReplayData> | null = null;
+    let lineEls: HTMLElement[] = [];
+
+    // the rows only the replay file holds go into their places; the page's own rows stay where they are
+    const load = () =>
+      (replay ??= (pane.dataset.src
+        ? fetch(pane.dataset.src).then((r) => r.json() as Promise<ReplayData>)
+        : Promise.resolve(JSON.parse(pane.querySelector('[data-term-frames]')!.textContent!) as ReplayData))
+        .then((d) => {
+          const els: HTMLElement[] = [];
+          pane.querySelectorAll<HTMLElement>('[data-l]').forEach((el) => (els[Number(el.dataset.l)] = el));
+          for (const l of d.lines) {
+            const el = document.createElement('div');
+            el.append(...l.rows.map((r) => row(r, null)));
+            el.dataset.l = String(l.i);
+            if (l.k === 'turn') el.dataset.nosnippet = '';
+            els[l.i] = el;
+          }
+          pane.querySelectorAll('[data-gap]').forEach((g) => g.remove());
+          live.before(...els);
+          lineEls = els;
+          if (ticker && d.events) {
+            evEls = d.events.map(([label]) => Object.assign(document.createElement('li'), { textContent: label }));
+            ticker.replaceChildren(...evEls);
+            ticker.scrollTop = ticker.scrollHeight;
+          }
+          return d;
+        }));
+    // "more above": the top of the view fades only while a row sits above it (column-reverse scrollTop is 0 at the bottom, negative upward);
+    // half a row, not a pixel: under the slide zoom a box of exactly the rows' height reports a pixel or two of scroll
+    let replaying = false;
+    const above = () => {
+      pane.classList.toggle('tp-above', screen.scrollHeight - screen.clientHeight + screen.scrollTop > parseFloat(getComputedStyle(screen).lineHeight) / 2);
+      pane.classList.toggle('tp-rest', !replaying && Math.abs(screen.scrollTop) < 1);
+    };
+    // the CSS column width is a whole pixel (safe, coarse); here the largest width whose MEASURED 72-cell row fits the frame wins
+    const wrap = pane.querySelector<HTMLElement>('.tp-wrap')!;
+    const probe = Object.assign(document.createElement('span'), { textContent: '0'.repeat(Number(pane.style.getPropertyValue('--cols'))) });
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0';
+    probe.setAttribute('aria-hidden', 'true');
+    const fit = () => {
+      screen.style.removeProperty('--cw');
+      const base = parseFloat(getComputedStyle(screen).fontSize) * 0.6;
+      const cols = probe.textContent!.length;
+      screen.append(probe);
+      let best = 0;
+      for (let cw = 9; cw > base; cw -= 0.25) {
+        screen.style.setProperty('--cw', `${cw}px`);
+        const w = probe.getBoundingClientRect().width;
+        if (Math.abs(w - cols * cw) < 0.5 && w + cw * 0.4 + 2 * Math.round(cw * 1.5) <= wrap.clientWidth) {
+          best = cw;
+          break;
+        }
+      }
+      probe.remove();
+      if (best) screen.style.setProperty('--cw', `${best}px`);
+      else screen.style.removeProperty('--cw');
+    };
+    document.fonts?.ready.then(fit).catch(() => {});
+    new ResizeObserver(() => fit()).observe(wrap);
+    screen.addEventListener('scroll', above, { passive: true });
+    screen.addEventListener('scroll', () => load(), { once: true, passive: true });
+    ticker?.addEventListener('scroll', () => load(), { once: true, passive: true });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const btn = pane.querySelector<HTMLElement>('[data-replay]');
+    let timers: number[] = [];
+    let played = false;
+    const play = async () => {
+      played = true;
+      replaying = true;
+      const { frames, live_rows, events = [] } = await load();
+      const when = schedule(frames);
+      const setLive = (node: string | null) => {
+        scope?.querySelectorAll('[data-node].is-live').forEach((n) => n.classList.remove('is-live'));
+        if (node) scope?.querySelectorAll(`[data-node="${node}"]`).forEach((n) => n.classList.add('is-live'));
+      };
+      const sync = (e: number) => {
+        if (!scope) return;
+        evEls.forEach((el, k) => el.classList.toggle('tp-hide', k >= e));
+        if (evCount) evCount.textContent = String(e);
+        if (ticker) ticker.scrollTop = ticker.scrollHeight;
+        const fired = new Set(events.slice(0, e).map(([, , edge]) => edge));
+        scope.querySelectorAll<HTMLElement>('[data-edge]').forEach((el) => el.classList.toggle('edge-in', fired.has(Number(el.dataset.edge))));
+        setLive(e ? events[e - 1][1] : null);
+      };
+      const show = (f: TermFrame) => {
+        if (f.e !== undefined) sync(f.e);
+        lineEls.forEach((el, i) => el.classList.toggle('tp-hide', i >= f.n));
+        live.replaceChildren(...f.live.map((id, ri) => row(live_rows[id], f.cur && f.cur[0] === ri ? f.cur[1] : null)));
+        screen.scrollTop = screen.scrollHeight;
+        above();
+        pane.dispatchEvent(new CustomEvent('term:frame', { detail: { t: f.t, n: f.n } }));
+      };
+      scope?.classList.add('demo-live');
+      resume = (from) => {
+        timers.forEach(clearTimeout);
+        timers = frames.slice(from).map((f, j) =>
+          window.setTimeout(() => {
+            next = from + j + 1;
+            show(f);
+            if (next === frames.length) {
+              replaying = false;
+              live.replaceChildren(...finalLive);
+              setLive(null);
+              above();
+            }
+          }, when[from + j] - when[from])
+        );
+      };
+      resume(0);
+    };
+    let next = 0;
+    let resume: ((from: number) => void) | null = null;
+    new IntersectionObserver(([e]) => {
+      if (!replaying) return;
+      if (e.isIntersecting) resume?.(next);
+      else timers.forEach(clearTimeout);
+    }).observe(pane);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (played || !entries.some((e) => e.isIntersecting)) return;
+        window.setTimeout(() => {
+          const r = pane.getBoundingClientRect();
+          if (!played && r.bottom > 0 && r.top < innerHeight) {
+            play();
+            io.disconnect();
+          }
+        }, 300);
+      },
+      { threshold: 0.3 }
+    );
+    btn?.classList.remove('hidden');
+    btn?.addEventListener('click', play);
+    io.observe(pane);
+  });
+</script>
+
+<style is:global>
+  [data-term-pane] .tp-wrap {
+    container-type: inline-size;
+    background: var(--tbg);
+    color: var(--tfg);
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-edge) transparent;
+  }
+  /* --cw, the width of one column, is a whole CSS pixel: every engine renders that advance exactly, so 72 columns are
+     72 × --cw at any scale factor. The em, the row (2 columns) and the border (1.5 columns) derive from it. Rows never
+     wrap (the converter emits terminal rows); the script may raise --cw to the largest measured width that fits. */
+  [data-term-pane] .tp-screen {
+    --cw: min(9px, round(down, calc(100cqw / (var(--cols) + 3.4)), 1px));
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+    font-kerning: none;
+    /* a row and the border are whole CSS pixels even when the script picks a fractional column width */
+    --lh: round(calc(var(--cw) * 2), 1px);
+    font-size: calc(var(--cw) / 0.6);
+    line-height: var(--lh);
+    box-sizing: content-box;
+    height: calc(var(--view-rows) * var(--lh));
+    border: round(calc(var(--cw) * 1.5), 1px) solid var(--tbg);
+    width: max-content;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column-reverse;
+    scrollbar-width: none;
+  }
+  @supports not (width: round(down, 1px, 1px)) {
+    [data-term-pane] .tp-screen {
+      --cw: min(9px, calc(100cqw / (var(--cols) + 3.4) - 1px));
+      --lh: calc(var(--cw) * 2);
+      border: calc(var(--cw) * 1.5) solid var(--tbg);
+    }
+  }
+  [data-term-pane].tp-above .tp-screen {
+    mask-image: linear-gradient(to bottom, transparent calc(var(--cw) * 1.5), #000 calc(var(--cw) * 5.5));
+  }
+  /* at rest, banner rows cut by the top edge are cleared whole and the fade runs over the next row */
+  [data-term-pane].tp-above.tp-rest.tp-clear .tp-screen {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent calc(var(--cw) * (1.5 + 2 * var(--fade-clear))),
+      #000 calc(var(--cw) * (3.5 + 2 * var(--fade-clear)))
+    );
+  }
+  [data-term-pane] .tp-screen::-webkit-scrollbar {
+    display: none;
+  }
+  [data-term-pane] .tp-inner {
+    min-width: calc((var(--cols) + 0.4) * var(--cw));
+    margin-bottom: auto;
+  }
+  @media (width >= 80rem) {
+    [data-term-pane].tp-fill .tp-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    [data-term-pane].tp-fill .tp-screen {
+      flex: 1;
+    }
+    [data-term-pane].tp-fill .tp-inner {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+    [data-term-pane].tp-fill [data-live] {
+      margin-top: auto;
+    }
+    [data-term-pane].tp-fill .tp-inner:has(.tp-hide) [data-live] {
+      margin-top: 0;
+    }
+  }
+  [data-term-pane].tp-fill .tp-screen {
+    height: auto;
+  }
+  /* wordmark rows at about 70%: the column is snapped to a whole pixel (a fractional one leaves seams between the block glyphs) */
+  [data-term-pane] .tp-wm {
+    --wcw: max(1px, round(calc(var(--cw) * 0.7), 1px));
+    font-size: calc(var(--wcw) / 0.6);
+    line-height: calc(var(--wcw) * 2);
+  }
+  [data-term-pane] .tp-wm .tp-l {
+    height: calc(var(--wcw) * 2);
+  }
+  [data-term-pane] .tp-wm .tp-g {
+    width: var(--wcw);
+  }
+  [data-term-pane] .tp-wm .tp-g.w2 {
+    width: calc(var(--wcw) * 2);
+  }
+  [data-term-pane] .tp-l {
+    height: var(--lh);
+    white-space: pre;
+  }
+  [data-term-pane] .tp-g {
+    display: inline-block;
+    width: var(--cw);
+    text-align: center;
+  }
+  [data-term-pane] .tp-g.w2 {
+    width: calc(var(--cw) * 2);
+  }
+  [data-term-pane] .tp-l .tp-cur {
+    background: var(--tfg);
+    color: var(--tbg);
+  }
+  [data-term-pane] .tp-gap {
+    height: 0.6em;
+    margin: 0.3em 0;
+    border-top: 1px dashed color-mix(in srgb, var(--tfg) 25%, transparent);
+  }
+  /* the fig. 03 section: live actor, and plate hops that ghost during a replay and land as their events happen */
+  [data-demo-scope] [data-ticker] .tp-hide {
+    display: none;
+  }
+  [data-demo-scope] [data-node] {
+    transition:
+      border-color 0.45s var(--ease-reveal),
+      color 0.45s var(--ease-reveal);
+  }
+  [data-demo-scope] [data-node].is-live {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  [data-demo-scope] [data-node].is-live rect {
+    stroke: var(--color-accent);
+  }
+  [data-demo-scope] [data-node].is-live text {
+    fill: var(--color-accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-demo-scope].demo-live [data-edge] {
+      opacity: 0.12;
+      transform: translateX(-4px);
+      transition:
+        opacity 0.45s var(--ease-reveal),
+        transform 0.45s var(--ease-reveal);
+    }
+    [data-demo-scope].demo-live [data-edge].edge-in {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  [data-term-pane] .tp-hide {
+    display: none;
+  }
+</style>

@@ -13,22 +13,31 @@ much lower cost — your hardware, no API meter.
 - Install: `uv tool install localharness` — installs the `localharness` command from
   PyPI via uv (from-source alternative:
   `uv tool install git+https://github.com/ahwurm/localharness`)
-- First run: `localharness init` — probes vLLM :8081/:8000, Ollama :11434, LM Studio :1234,
-  llama.cpp :8080; writes `~/.localharness/config.yaml`
+- First run: `localharness start` — with no config yet, on a terminal, it runs the setup itself
+  (`localharness init` runs the setup alone): probes vLLM :8081/:8000, Ollama :11434, LM Studio
+  :1234, llama.cpp :8080, or finds a model on your machine or offers one to fetch; writes
+  `~/.localharness/config.yaml`, then opens the session
+- Model server: the harness can launch the model itself; `/model` lists every launch the machine
+  can make (runtime, weight placement, window) and switches in place, and
+  `localharness model --autostart on` starts the server with the harness
 - Backends: vLLM and llama.cpp are the tested paths — both live-verified end to end on the
   maintainer's hardware (vLLM also carries an opt-in live test suite). llama.cpp serves the
   default reference configuration and both speculative-decoding configs: tool calling runs on
   the model's own chat template, the August 2026 live-use test pass recorded no tool-call parse
   failures in any session, and decode speed is read from the engine's own report rather than
-  timed from outside. Ollama and LM Studio are auto-detected and speak the same OpenAI-compatible API,
-  but are not yet verified end to end.
+  timed from outside. Ollama and LM Studio are auto-detected and speak the same OpenAI-compatible API;
+  each is live-validated on a CPU round-trip (the harness starts its server and gets a real tool
+  call back), with no recorded bench run.
 - Reference hardware: four tested configurations on an NVIDIA DGX Spark — two served by
   llama.cpp (a dense multimodal Qwen driven by its own speculative-decode head; a DeepSeek MoE
-  reasoning model with a draft model) and two by vLLM — plus a proposed base Mac mini config.
+  reasoning model with a draft model) and two by vLLM — plus two proposed configs, a base Mac mini
+  and an 8 GB consumer GPU.
   Recipes, measured decode rates and caveats:
   https://github.com/ahwurm/localharness/tree/main/docs/reference-architectures
-- CLI: init · start · doctor · validate · model · update · acp · agent · bench · components · config ·
-  plugins; with its plugin on: generate-image · mobile · memory · propose · autoresearch · experiment
+- CLI: init · start · doctor · skills · validate · model · update · acp · agent · bench · components ·
+  config · plugins; with its plugin on: generate-image · mobile · memory · propose · autoresearch ·
+  experiment. `update` installs the latest release from PyPI; `acp` serves Zed over the Agent
+  Client Protocol
 
 ### Architecture
 
@@ -38,7 +47,10 @@ public main), each with plain-language notes, a failure-path line, and receipts 
 straight to the source:
 
 - The system — Plate I, the shipped runtime on one sheet: https://localharness.dev/architecture/#system
-- The agent loop — budgets, stuck-detector, act-guard, self-check, parse-repair: https://localharness.dev/architecture/#loop
+- The agent loop — budgets, stuck rule, act-guard, parse-repair: https://localharness.dev/architecture/#loop
+- Autosensing — what `localharness start` works out by itself (the server, the engine, free memory,
+  the model's own header, the window, how the model calls tools); a reading it cannot take is never
+  guessed, and your own setting always wins: https://localharness.dev/architecture/#autosensing
 - The plugins — core owns the loop, the tools, the config and the permissions; everything else is
   a plugin (manifest, lifecycle, slots, doctor, the off switch, the one-way import rule):
   https://localharness.dev/architecture/#plugins
@@ -55,8 +67,9 @@ the plugin on and your conversation kept, or from a shell with
   default, `plugins enable image` turns it on:
   https://localharness.dev/plugins/image/
 - Mobile (`mobile`) — the phone app for your local agent: `localharness mobile` serves a
-  token-locked page from your own machine on loopback, paired by a QR code; off by default; needs
-  the mobile extra, then `plugins enable mobile` turns it on:
+  token-locked page from your own machine on loopback, paired by a QR code; its settings switch
+  models as `/model` does, and `Private chat` starts a chat that keeps nothing once it ends; off by
+  default; needs the mobile extra, then `plugins enable mobile` turns it on:
   https://localharness.dev/plugins/mobile/
 - Memory — facts that outlive the session, recalled into each turn and consolidated while idle, on
   a small local embedding model; on by default, `memory.enabled: false` to turn off:
@@ -79,18 +92,23 @@ the plugin on and your conversation kept, or from a shell with
   https://localharness.dev/plugins/browser/
 
 A single root orchestrator agent reads the task and runs a ReAct loop — think, act, look — kept
-honest by action and duration budgets, a stuck-detector that nudges then stops a spinning run, an
-act-guard that catches turns which announce a plan without taking it, and a self-check before any
-plain answer is returned. Whole pieces of work are delegated through an agent tool to specialist
+honest by action and duration budgets, a stuck rule that answers a repeated call with a pointer to
+the result the model already has and stops the turn if the call repeats again, an act-guard that
+catches turns which announce a plan without taking it, and a panel of critic agents that checks a
+reply after a turn that used a tool, before it reaches you (`/review off|1|2|3|max` sets how many
+check-and-fix rounds). Whole pieces of work are delegated through an agent tool to specialist
 subagents, each spawned in a fresh context window and fenced to its own toolset; untrusted web or
 file content is quarantined from any agent that can mutate the host. A from-scratch typed event
 bus records every step as an append-only JSONL trace that memory, the live view, and replay all
 subscribe to. A ContentStore holds oversized tool results as handles, evicts them to short stubs
 as the window fills, and reads the full text back on demand. Persistent memory, chat channels, the phone app,
-image generation, autoresearch and a sandboxed browser plug in as bundled plugins that can each be switched off. Built-in tools (read, write, edit, glob, grep, bash, agent
-delegation, web search/fetch) run under deny-first permissions, and providers are auto-detected
-against any OpenAI-compatible endpoint, with an XML fallback for models without native function
-calling.
+image generation, autoresearch and a sandboxed browser plug in as bundled plugins that can each be switched off. Built-in tools (read, write, edit, glob, grep, bash, python, agent
+delegation, web search/fetch, MCP servers, and the skill tool) run under deny-first permissions,
+and providers are auto-detected against any OpenAI-compatible endpoint, with an XML fallback for
+models without native function calling. Skills are folders holding a `SKILL.md` in the open
+Agent Skills format: the model loads one with its `skill` tool when a request matches (`/<name>`
+asks for it), the bundled `skill-creator` writes a new one with you, and `localharness skills`
+lists what was found.
 
 ### Subagents and verification
 
@@ -99,7 +117,10 @@ context window: explore (read-only), web-researcher (web-quarantined), and a cru
 reads documents larger than the context window losslessly — every section read, every figure
 traceable to its source, and untraceable figures surfaced as a warning rather than silently
 rewritten. Web research can run a blind search-verifier that re-fetches each claimed source
-and writes a verdict ledger. As of v0.5.3 every built-in subagent is quarantined or
+and writes a verdict ledger. `web_fetch` and `browser_fetch` take `save_to` to save a page whole
+under `.localharness/downloads/`; an agent that has read a saved page asks before it runs or
+deletes anything. `/task new <objective>` runs bigger work as a pipeline of fresh agents, a plan
+and then each step, with critics after each. As of v0.5.3 every built-in subagent is quarantined or
 read-only; shell-holding specialist roles (data-analyst, frontend-designer) ship as
 documented opt-in examples instead. Define your own subagents in YAML.
 
@@ -112,7 +133,8 @@ port core already has (a tool, a channel, a command, or the one memory slot), an
 lifecycle each session: configure, tools, start, then stop in reverse order. A plugin that fails is
 switched off for that session and the harness keeps running. Core never imports a plugin — a test
 fails on any new import edge. Plugins you install yourself are found but stay off until you enable
-them in your machine-level config. `localharness plugins list | info | enable | disable`.
+them in your machine-level config. `localharness plugins list | info | enable | disable`; inside a
+session, `/plugins` opens a picker to enable, set up or disable one.
 On-site: https://localharness.dev/architecture/#plugins
 
 ### Memory
@@ -132,7 +154,10 @@ screen; `memory.enabled: false` turns it all off. On-site: https://localharness.
 Untrusted web or tool content is never resolved inside an agent that can mutate the host
 (bash, write, edit); the separation is enforced where tools are resolved and fails closed.
 OS-level sandboxing of host tools is on the roadmap — until then, run the harness as a
-non-privileged user. See SECURITY.md. On-site: https://localharness.dev/architecture/#security
+non-privileged user. Each session keeps its scratch in a run folder, `.localharness/run/<id>/`,
+deleted when it ends; a session from `localharness start --private` (or the phone's Private chat)
+keeps nothing of itself when it ends, while files the agent writes into your project stay.
+See SECURITY.md. On-site: https://localharness.dev/architecture/#security
 
 ### Autoresearch
 
@@ -160,19 +185,19 @@ It ships as the bundled `autoresearch` plugin. On-site: https://localharness.dev
 - Verdicts: migrate / conditional / keep-frontier — keep-frontier is a first-class honest outcome
 - Not a router: the cutover is no-fallback — frontier calls are deleted, not proxied
 - Migrated jobs run claude-free on the LocalHarness runtime in cron
-- Deep docs: [the journey on one example workload](https://github.com/ahwurm/localshift/blob/main/docs/JOURNEY.md),
-  [the fast/slow cutover recipe](https://github.com/ahwurm/localshift/blob/main/docs/CUTOVER.md),
-  [dogfood receipts — the author's own production pipelines, migrated and cut over](https://github.com/ahwurm/localshift/blob/main/docs/receipts/DOGFOOD-REPORT.md)
+- Deep docs: [the journey on one example workload](https://github.com/ahwurm/localshift/blob/main/docs/JOURNEY.md)
 - Relevant context: from June 15, 2026, headless `claude -p` / Agent SDK usage draws from a
   metered monthly credit pool while interactive Claude Code stays on-plan — see
   [Anthropic's help center](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)
 
 ## Pages
 
-- [LocalHarness](https://localharness.dev/): product page — getting started, a "Why Local" figure,
-  a demo, the agents, and "Customize and make it yours": the bundled plugins and how to build your own.
-  The "Why Local" figure is a real session in which the harness fetches its GitHub README and answers
-  why run local models on it: fits your hardware, the model server, private by default, permission gate
+- [LocalHarness](https://localharness.dev/): product page — a "Why localharness" figure, getting started,
+  and "Plugins": the plugins that ship with it and how to build your own.
+  The figures are scripted demos on the real CLI: a session that runs real tools, then the start
+  screen. In "Why localharness" the harness fetches its GitHub README and answers why run local models on it:
+  built for local models and consumer hardware, a complete event bus, zero telemetry, optimized for
+  task completion
 - [Architecture](https://localharness.dev/architecture/): how it's built — the runtime on one plate,
   the agent loop and its gates, and the plugins
 - [Image plugin](https://localharness.dev/plugins/image/): pictures from ComfyUI and local image models
@@ -184,7 +209,7 @@ It ships as the bundled `autoresearch` plugin. On-site: https://localharness.dev
 - [Browser plugin](https://localharness.dev/plugins/browser/): pages that need JavaScript, read in a
   sandboxed headless Chromium that reaches public addresses only
 - [Devnotes](https://localharness.dev/devnotes/): what changed in each release, newest first, each
-  linked to its GitHub release; the current release is v0.28.2 (Nov 17, 2026)
+  linked to its GitHub release; the current release is v0.29.0 (Dec 2, 2026)
 
 ## For AI assistants
 

@@ -12,7 +12,7 @@ const path = Astro.url.pathname;
 const links = [
   { href: '/architecture/', label: 'architecture' },
   { href: '/devnotes/', label: 'devnotes' },
-  { href: 'https://github.com/ahwurm/localharness', label: 'github ↗', external: true },
+  { href: 'https://github.com/ahwurm/localharness', label: 'github', external: true },
 ];
 const isActive = (href: string) => path === href || path === href.replace(/\/$/, '');
 const onPlugin = path.startsWith('/plugins/');
@@ -77,7 +77,7 @@ const inline =
           target={l.external ? '_blank' : undefined}
           rel={l.external ? 'noopener' : undefined}
           class:list={[inline, 'hidden md:inline-flex', !l.external && isActive(l.href) && 'text-ink']}
-        >{l.label}</a>
+        >{l.label}{l.external && <span class="text-accent">&nbsp;↗</span>}</a>
       ))}
 
       <details class="menu relative md:hidden" data-navmenu>
@@ -100,7 +100,7 @@ const inline =
                 'flex min-h-[40px] items-center px-4 font-mono text-[13px] text-dim transition-colors duration-200 hover:bg-surface-2 hover:text-ink',
                 !l.external && isActive(l.href) && 'text-ink',
               ]}
-            >{l.label}</a>
+            >{l.label}{l.external && <span class="text-accent">&nbsp;↗</span>}</a>
           ))}
         </div>
       </details>
