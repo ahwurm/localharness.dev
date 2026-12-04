@@ -10,6 +10,28 @@ import type { IconName } from '../components/Icon.astro';
 // inline links as [text](href); `url` is the release's GitHub page.
 const releases: { v: string; date: string; url?: string; entries: { tag: string; title: string; body: string }[] }[] = [
   {
+    v: 'v0.29.2',
+    date: 'Dec 3, 2026',
+    url: 'https://github.com/ahwurm/localharness/releases/tag/v0.29.2',
+    entries: [
+      {
+        tag: 'Added',
+        title: 'Secret values are masked for the model and in the logs',
+        body: 'At the start of a session the harness reads the files where credentials live, such as .env files, key files and the credential folders in your home folder. From then on a tool result shows each value it parsed as its name and length in place of the value, and the masked text is what the session log, the history, the event ledgers and a subagent get. A command the agent runs still receives the real value from the shell. This prevents accidents and is not a boundary; [SECURITY.md](https://github.com/ahwurm/localharness/blob/main/SECURITY.md#what-ends-up-in-logs) says what is covered.',
+      },
+      {
+        tag: 'Added',
+        title: 'Secrets are found by where they live, not by what they are called',
+        body: 'What counts as secret is one list of paths, which a project can add to and never shorten. There is no list of secret-sounding names and no guessing from how random a value looks, so an ordinary setting that shares a file with a key stays readable. A project file that git tracks and has not changed is left unmasked, since its text is already published.',
+      },
+      {
+        tag: 'Added',
+        title: 'A mask is never written back',
+        body: 'A write or a shell call that carries a mask the harness made is refused, with a line that says how to use the value from the shell instead. The model is told what a mask stands for.',
+      },
+    ],
+  },
+  {
     v: 'v0.28.2',
     date: 'Nov 17, 2026',
     url: 'https://github.com/ahwurm/localharness/releases/tag/v0.28.2',
